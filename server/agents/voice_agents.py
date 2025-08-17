@@ -3,6 +3,7 @@ from openai import AsyncOpenAI
 from dotenv import load_dotenv
 from typing import AsyncGenerator, Dict, Any
 from datetime import datetime
+import tempfile
 
 load_dotenv()
 
@@ -30,7 +31,7 @@ async def generate_n_stream_transcript(
     try:
         suffix = detect_suffix(audio_bytes)
         final_transcript = ""
-        with temp_file.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
             temp_file.write(audio_bytes)
             temp_file_path = temp_file.name
         try:
@@ -48,11 +49,11 @@ async def generate_n_stream_transcript(
                     if event == "transcript.text.delta":
                         yield {
                             "type": "transcript_stream",
-                            "content": event.delta,
+                            "content": event.delta,  # type:ignore
                             "chunk_id": chunk_id,
                         }
                     if event == "transcript.text.done":
-                        final_transcript = event.done
+                        final_transcript = event.done  # type:ignore
                     chunk_id += 1
         except Exception as e:
             yield {"type": "error", "error": str(e)}
@@ -63,10 +64,10 @@ async def generate_n_stream_transcript(
         print(f"Error generating transcript: {e}")
 
 
-async def generate_n_stream_tts(text: str) -> AsyncGenerator[bytes, None]:
+async def generate_n_stream_tts(text: str) -> AsyncGenerator[dict[str, Any], None]:
     try:
         yield {"type": "start_audio_stream"}
-        with async_client.audio.speech.with_streaming_response.create(
+        async with async_client.audio.speech.with_streaming_response.create(
             model="gpt-4o-mini-tts",
             voice="coral",
             input=text,

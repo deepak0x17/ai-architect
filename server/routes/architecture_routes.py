@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, logger
 from pydantic import BaseModel
-from agents.secrity_agent import generate_security_assesment
+from agents.security_agent import generate_security_assesment
 from controllers.architecture_controller import generate_architecture_diagram
 import jmespath
 

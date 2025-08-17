@@ -53,7 +53,7 @@ async def websocket_endpoint(
                 audio_data = message_data.get("audio_data", "")
                 if not audio_data:
                     logger.error("No audio data provided")
-                    raise WebSocketException("No audio data provided")
+                    # raise WebSocketException("No audio data provided")
                 await ws_manager.handle_voice_message(
                     client_id=client_id, audio_data=audio_data
                 )
@@ -65,7 +65,7 @@ async def websocket_endpoint(
                 print(
                     f"❗ Unknown request type from client {client_id}: {message_event}"
                 )
-                await websocket.send_denial_response(
+                await websocket.send_json(
                     {
                         "event": "error",
                         "error": f"Unknown reuest type recieved: {message_event}",
@@ -92,4 +92,4 @@ async def get_conversation_history(
     history = ws_manager.get_conversation_history(client_id)
     if not history:
         raise HTTPException(status_code=404, detail="Conversation history not found")
-    return {"client_id": client_id, "history": history}
+    return {"client_id": client_id, "history": json.dumps(history)}

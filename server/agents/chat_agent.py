@@ -7,6 +7,7 @@ from typing import AsyncGenerator, Dict, Any
 from datetime import datetime
 
 from utils.log import logger
+
 load_dotenv()
 
 ## DEFINING THE OPEN AI CLIENT
@@ -312,14 +313,14 @@ def get_chat_response(user_res, prev_res=None):
                 "content": f"User responded with {user_res} for your question.",
             },
         ],
-        text={"format": query_schema},
+        text={"format": query_schema},  # type: ignore
         previous_response_id=prev_res,
     )
     return response
 
 
 async def get_chat_response_stream(
-    user_message: str, prev_res_id: str = None
+    user_message: str, prev_res_id: str = ""
 ) -> AsyncGenerator[Dict[str, Any], None]:
     """
     Stream chat responses from OpenAI GPT-4o
@@ -349,7 +350,7 @@ async def get_chat_response_stream(
 
         # Collect full response for final structured parsing
         full_content: str = ""
-        chat_id: str = None
+        chat_id: str = ""
 
         chunk_id: int = 1
         # Stream individual chunks
@@ -359,10 +360,14 @@ async def get_chat_response_stream(
                 print(event.delta, end="")
 
             elif event.type == "response.output_text.delta":
-                yield {"type": "stream_content", "content": event.delta, "chunk_id": chunk_id}
+                yield {
+                    "type": "stream_content",
+                    "content": event.delta,
+                    "chunk_id": chunk_id,
+                }
 
             elif event.type == "response.error":
-                yield {"type": "error", "error": str(e)}
+                yield {"type": "error", "error": "Error in streaming response"}
 
             elif event.type == "response.completed":
                 # print(event)
@@ -373,8 +378,8 @@ async def get_chat_response_stream(
                         f.write(f"{datetime.now()} - HAa")
                     is_requirements_gathered = True
 
-            chunk_id+=1
-            
+            chunk_id += 1
+
         yield {
             "type": "complete_content",
             "full_response": full_content,

@@ -19,7 +19,7 @@ load_dotenv()
 
 class WebSocketManager:
     def __init__(self) -> None:
-        self.message_id: dict[str] = {}
+        self.message_id: dict[str, str] = {}
         self.active_connections: dict[str, WebSocket] = {}
         self.conversation_states: dict[str, dict] = {}
         self.text_chunks: dict[str, list] = {}
@@ -89,8 +89,8 @@ class WebSocketManager:
         request_id: Annotated[str, "requst id for audio response"],
         message: Annotated[dict, "message to be sent to client"],
     ) -> Annotated[None, "Function to send audio to client"]:
+        audio_session_id = str(uuid.uuid4()) if not request_id else request_id
         try:
-            audio_session_id = str(uuid.uuid4()) if not request_id else request_id
 
             self.conversation_states[client_id]["audio_session_id"] = audio_session_id
 
@@ -113,10 +113,10 @@ class WebSocketManager:
                         client_id=client_id,
                         request_id=audio_session_id,
                         event="response.audio.chunk",
-                        data={"chunk_id": chunk.get("chunk_id")},
-                    )
-                    await self.active_connections[client_id].send_bytes(
-                        chunk.get("content")
+                        data={
+                            "chunk_id": chunk.get("chunk_id"),
+                            "content": chunk.get("content"),
+                        },
                     )
 
                 if chunk.get("type") == "audio_complete":
@@ -170,7 +170,7 @@ class WebSocketManager:
             )
 
             async for chunk in get_chat_response_stream(
-                user_message=message, prev_res_id=state.get("prev_chat_id")
+                user_message=message, prev_res_id=state.get("prev_chat_id", "")
             ):
 
                 if chunk.get("type") == "stream_content":
@@ -240,23 +240,24 @@ class WebSocketManager:
     async def handle_voice_message(
         self,
         client_id: Annotated[str, "Client Id"],
-        audio_data: Annotated[str, "Encoded audio data from client"],
+        audio_data: Annotated[bytes, "Encoded audio data from client"],
     ) -> Annotated[
         None, "Function to handle audio message sent by client and send response back"
     ]:
+        session_id = str(uuid.uuid4())
         try:
             if not audio_data:
                 await self._send_message(
                     client_id=client_id,
                     event="request.error",
                     data={"error": "No Audio data found"},
+                    request_id=None,
                 )
                 return
             state = self.conversation_states[client_id]
-            session_id = str(uuid.uuid4())
+
             state["audio_session_id"] = session_id
             transcript = ""
-
             audio_data = base64.b64decode(audio_data)
 
             await self._send_message(
@@ -279,7 +280,7 @@ class WebSocketManager:
                         },
                     )
                 if chunk.get("type") == "transcript_complete":
-                    transcript = chunk.get("content")
+                    transcript = chunk.get("content", "")
                     await self._send_message(
                         client_id,
                         request_id=session_id,
@@ -313,6 +314,9 @@ class WebSocketManager:
                 event="response.error",
                 data={"error": f"Error handling voice message for client {client_id}"},
             )
+
+    def get_conversation_history(self, client_id):
+        return self.conversation_states.get(client_id)
 
 
 ws_manager = WebSocketManager()
