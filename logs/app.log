@@ -1,0 +1,74 @@
+2025-08-16 18:49:47,011 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:49:47,011 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 18:51:03,262 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:51:03,263 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 18:51:14,889 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:51:14,890 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 18:51:58,898 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:51:58,899 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 18:53:00,650 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:53:00,651 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 18:53:28,178 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 18:53:28,179 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 8a7c1e5b-56cd-4865-b8e7-70efd1039fcb
+2025-08-16 19:02:23,554 - websocket_routes -Line: 66 - ERROR - WebSocket error for client df9c2131-44b3-4ede-92a3-896ec13a861d: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:02:23,555 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client df9c2131-44b3-4ede-92a3-896ec13a861d
+2025-08-16 19:02:54,175 - websocket_routes -Line: 66 - ERROR - WebSocket error for client df9c2131-44b3-4ede-92a3-896ec13a861d: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:02:54,176 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client df9c2131-44b3-4ede-92a3-896ec13a861d
+2025-08-16 19:03:07,760 - websocket_routes -Line: 66 - ERROR - WebSocket error for client df9c2131-44b3-4ede-92a3-896ec13a861d: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:03:07,761 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client df9c2131-44b3-4ede-92a3-896ec13a861d
+2025-08-16 19:04:40,818 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 75829202-f26c-4ac1-bfad-c8f470ce2da7: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:04:40,824 - websocket_controller -Line: 60 - INFO - Connection deisconnected for client 75829202-f26c-4ac1-bfad-c8f470ce2da7
+2025-08-16 19:19:06,180 - websocket_routes -Line: 66 - ERROR - WebSocket error for client ae33317d-ef03-4c1c-b7af-ece484027695: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:19:06,181 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client ae33317d-ef03-4c1c-b7af-ece484027695
+2025-08-16 19:19:38,109 - websocket_routes -Line: 66 - ERROR - WebSocket error for client a0085547-5350-4398-9a9c-32d475a2d54f: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:19:38,110 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client a0085547-5350-4398-9a9c-32d475a2d54f
+2025-08-16 19:25:03,188 - websocket_routes -Line: 66 - ERROR - WebSocket error for client ad96aede-ae42-4255-8bbe-cf278c66bdb5: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:25:03,189 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client ad96aede-ae42-4255-8bbe-cf278c66bdb5
+2025-08-16 19:30:12,172 - websocket_routes -Line: 66 - ERROR - WebSocket error for client d067f2b7-5fd7-435c-8b02-2629a13a6e57: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:30:12,174 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client d067f2b7-5fd7-435c-8b02-2629a13a6e57
+2025-08-16 19:31:23,771 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 528b9255-05d8-436b-9c63-19b24730f85a: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:31:23,771 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 528b9255-05d8-436b-9c63-19b24730f85a
+2025-08-16 19:38:12,065 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 2be1722b-5d81-4071-ac0a-a57ced5630cd: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:38:12,067 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 2be1722b-5d81-4071-ac0a-a57ced5630cd
+2025-08-16 19:42:57,731 - websocket_routes -Line: 66 - ERROR - WebSocket error for client 9a0db446-40ca-4fdc-b3e6-a386776f5fcf: 'WebSocket' object has no attribute 'recieve_json'
+2025-08-16 19:42:57,735 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 9a0db446-40ca-4fdc-b3e6-a386776f5fcf
+2025-08-16 19:44:52,524 - websocket_routes -Line: 74 - ERROR - WebSocket error for client 4de73172-1ac9-45ef-b946-d2806ad11ce8: 'dict' object is not callable
+2025-08-16 19:44:52,524 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 4de73172-1ac9-45ef-b946-d2806ad11ce8
+2025-08-16 19:46:43,578 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 4de73172-1ac9-45ef-b946-d2806ad11ce8: 'dict' object is not callable
+2025-08-16 19:46:43,580 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 4de73172-1ac9-45ef-b946-d2806ad11ce8
+2025-08-16 19:50:20,609 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 27d42008-cc1e-46d6-b4dc-bae1b62b648e: 'dict' object is not callable
+2025-08-16 19:50:20,617 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 27d42008-cc1e-46d6-b4dc-bae1b62b648e
+2025-08-16 19:51:36,394 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 09a78aad-a885-4dd9-986e-1f883d2aa8ae: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 19:51:36,396 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 09a78aad-a885-4dd9-986e-1f883d2aa8ae
+2025-08-16 19:55:11,785 - websocket_routes -Line: 75 - ERROR - WebSocket error for client e9bc1f82-c203-4cca-a960-74b0cc3cc81f: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 19:55:11,787 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client e9bc1f82-c203-4cca-a960-74b0cc3cc81f
+2025-08-16 19:57:40,619 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 4bbfc73d-d0fc-4c56-b2cc-ad933de3ba4b: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 19:57:40,621 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 4bbfc73d-d0fc-4c56-b2cc-ad933de3ba4b
+2025-08-16 20:00:47,817 - websocket_routes -Line: 75 - ERROR - WebSocket error for client df9f0454-a273-4408-af5a-6a8c3d2d7b6a: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 20:00:47,818 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client df9f0454-a273-4408-af5a-6a8c3d2d7b6a
+2025-08-16 20:19:02,938 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 05718f48-2d4b-415e-87c8-5b20e376fa33: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 20:19:02,940 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 05718f48-2d4b-415e-87c8-5b20e376fa33
+2025-08-16 20:27:49,512 - websocket_routes -Line: 73 - INFO - Client 82a3ed51-f70a-41c7-8dde-35b49d890036 disconnected
+2025-08-16 20:27:49,514 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 82a3ed51-f70a-41c7-8dde-35b49d890036
+2025-08-16 20:28:37,338 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 20:28:37,340 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c
+2025-08-16 20:30:30,728 - websocket_routes -Line: 75 - ERROR - WebSocket error for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 20:30:30,729 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c
+2025-08-16 20:32:09,944 - websocket_routes -Line: 77 - ERROR - WebSocket error for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c: WebSocketManager.handle_text_message() missing 1 required positional argument: 'request_id'
+2025-08-16 20:32:09,946 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c
+2025-08-16 20:37:44,197 - websocket_controller -Line: 234 - ERROR - Error handling text message for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c: WebSocketManager._send_message() missing 1 required positional argument: 'data'
+2025-08-16 20:38:37,832 - websocket_routes -Line: 75 - INFO - Client 1fc35ad1-9396-4c97-8947-5ff40792cc4c disconnected
+2025-08-16 20:38:37,834 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 1fc35ad1-9396-4c97-8947-5ff40792cc4c
+2025-08-17 13:37:07,271 - websocket_controller -Line: 234 - ERROR - Error handling text message for client d9535d85-dc88-47b2-918c-d0f0e59ef327: WebSocketManager._send_message() missing 1 required positional argument: 'data'
+2025-08-17 13:40:15,882 - websocket_routes -Line: 75 - INFO - Client d9535d85-dc88-47b2-918c-d0f0e59ef327 disconnected
+2025-08-17 13:40:15,883 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client d9535d85-dc88-47b2-918c-d0f0e59ef327
+2025-08-17 13:43:14,237 - websocket_controller -Line: 234 - ERROR - Error handling text message for client 0b32d506-e3a1-4ec4-92df-2aff51c5e9a4: WebSocketManager._send_message() missing 1 required positional argument: 'data'
+2025-08-17 13:46:28,662 - websocket_routes -Line: 75 - INFO - Client d9535d85-dc88-47b2-918c-d0f0e59ef327 disconnected
+2025-08-17 13:46:28,663 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client d9535d85-dc88-47b2-918c-d0f0e59ef327
+2025-08-17 13:46:28,667 - websocket_routes -Line: 75 - INFO - Client 0b32d506-e3a1-4ec4-92df-2aff51c5e9a4 disconnected
+2025-08-17 13:46:28,668 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 0b32d506-e3a1-4ec4-92df-2aff51c5e9a4
+2025-08-17 13:47:25,077 - websocket_controller -Line: 235 - ERROR - Error handling text message for client 6e9c820b-35d5-4335-bfe3-7b81c5ed6e5b: WebSocketManager._send_message() missing 1 required positional argument: 'data'
+2025-08-17 13:48:18,376 - websocket_routes -Line: 75 - INFO - Client 6e9c820b-35d5-4335-bfe3-7b81c5ed6e5b disconnected
+2025-08-17 13:48:18,377 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 6e9c820b-35d5-4335-bfe3-7b81c5ed6e5b
+2025-08-17 13:51:01,922 - websocket_routes -Line: 75 - INFO - Client 80b87bf9-ef22-4f62-b006-4538ab778ae1 disconnected
+2025-08-17 13:51:01,924 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client 80b87bf9-ef22-4f62-b006-4538ab778ae1
