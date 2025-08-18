@@ -158,7 +158,10 @@ const chatHistorySlice = createSlice({
     addAudioChunks: (state, action) => {
       const { messageIndex, audioChunks } = action.payload;
       if (state.messages[messageIndex]) {
-        state.messages[messageIndex].audioChunks = audioChunks || [];
+        state.messages[messageIndex].audioChunks = [
+          ...state.messages[messageIndex].audioChunks,
+          audioChunks || [],
+        ];
       }
     },
 
@@ -176,6 +179,24 @@ const chatHistorySlice = createSlice({
         timestamp: Date.now(),
         isError: true,
       });
+    },
+
+    clearExistingAudioChunks: (state, action) => {
+      const { messageIndex } = action.payload;
+      if (messageIndex) {
+        const existingIndex = state.messages.findIndex(
+          (msg) => msg.streamingId === messageIndex
+        );
+
+        if (existingIndex !== -1) {
+          // Update existing message with new payload properties
+          state.messages[existingIndex].audioChunks = [];
+          return;
+        } else {
+          console.log("Not exists Index");
+          return;
+        }
+      }
     },
 
     // FIXED: Update streaming transcript for user messages
@@ -214,6 +235,7 @@ export const {
   updateConnectionStatus,
   addErrorMessage,
   updateStreamingTranscript,
+  clearExistingAudioChunks,
 } = chatHistorySlice.actions;
 
 export default chatHistorySlice.reducer;

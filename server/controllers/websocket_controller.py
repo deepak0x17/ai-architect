@@ -99,6 +99,11 @@ class WebSocketManager:
                 await self._send_message(
                     client_id=client_id,
                     request_id=audio_session_id,
+                    data={
+                        "is_requirements_gathered": message.get(
+                            "is_requirements_gathered"
+                        ),
+                    },
                     event="request.audio.complete",
                 )
 
@@ -209,12 +214,7 @@ class WebSocketManager:
                             )
 
                 elif chunk.get("type") == "complete_content":
-                    if is_audio_out:
-                        await self._send_audio(
-                            client_id=client_id,
-                            request_id=session_id,
-                            message={"text": "", "is_complete": True},
-                        )
+
                     state["prev_chat_id"] = chunk.get("chat_id")
                     state["chat_history"].append({"sender": "user", "message": message})
                     state["chat_history"].append(
@@ -237,6 +237,17 @@ class WebSocketManager:
                             ],
                         },
                     )
+                    if is_audio_out:
+                        await self._send_audio(
+                            client_id=client_id,
+                            request_id=session_id,
+                            message={
+                                "is_requirements_gathered": state[
+                                    "is_requirements_gathered"
+                                ],
+                                "is_complete": True,
+                            },
+                        )
                 elif chunk.get("type") == "error":
                     await self._send_message(
                         client_id,
