@@ -45,6 +45,8 @@ const chatHistorySlice = createSlice({
             ...newMessage,
           };
           return;
+        } else {
+          console.log("Not exists Index");
         }
       }
 

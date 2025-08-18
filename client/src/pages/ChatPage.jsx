@@ -9,6 +9,7 @@ import {
   setProcessingState,
   updateStreamingTranscript,
   addAudioChunks,
+  clearStreamingContent,
 } from "../slices/chatHistorySlice";
 import { setInput } from "../slices/chatInputSlice";
 
@@ -76,29 +77,29 @@ const ChatPage = () => {
     (data) => {
       const content = data.data.content || "No";
       if (
-        !streamingIdRef.current ||
+        !botStreamingIdRef.current ||
         currentStreamingId === userStreamingIdRef.current ||
         userStreamingIdRef.current === botStreamingIdRef.current
       ) {
-        streamingIdRef.current = `bot_${data.request_id}`;
+        botStreamingIdRef.current = `bot_${data.request_id}`;
 
-        setCurrentStreamingId(streamingIdRef.current);
+        setCurrentStreamingId(botStreamingIdRef.current);
         dispatch(
           addMessage({
             sender: "bot",
             message: { response: "" },
             audioChunks: [],
             isStreaming: true,
-            streamingId: streamingIdRef.current,
+            streamingId: botStreamingIdRef.current,
             timestamp: Date.now(),
           })
         );
       }
 
-      if (streamingIdRef.current) {
+      if (botStreamingIdRef.current) {
         dispatch(
           updateStreamingMessage({
-            streamingId: streamingIdRef.current,
+            streamingId: botStreamingIdRef.current,
             isComplete: false,
             content,
           })
@@ -110,7 +111,7 @@ const ChatPage = () => {
 
   const handleTextComplete = useCallback(
     (data) => {
-      if (!streamingIdRef.current) {
+      if (!botStreamingIdRef.current) {
         console.log("No streaming ID");
         return;
       }
@@ -122,19 +123,22 @@ const ChatPage = () => {
           sender: "bot",
           message: { response: responseText },
           isStreaming: false,
-          streamingId: streamingIdRef.current,
+          streamingId: botStreamingIdRef.current,
           timestamp: Date.now(),
         })
       );
       dispatch(
         updateStreamingMessage({
-          streamingId: streamingIdRef.current,
+          streamingId: botStreamingIdRef.current,
           isComplete: true,
         })
       );
       if (data.data.is_requirements_gathered)
         dispatch(setRequirementsComplete(true));
-      streamingIdRef.current = null;
+      dispatch(
+        clearStreamingContent({ streamingId: botStreamingIdRef.current })
+      );
+      botStreamingIdRef.current = null;
       setCurrentStreamingId(null);
       dispatch(setProcessingState(false));
     },
@@ -163,9 +167,9 @@ const ChatPage = () => {
         dispatch(
           addMessage({
             sender: "user",
-            message: transcriptChunk,
+            message: "",
             isStreaming: true,
-            transcript: transcriptChunk,
+            transcript: "",
             streamingId: userStreamingIdRef.current,
             timestamp: Date.now(),
           })
@@ -202,15 +206,15 @@ const ChatPage = () => {
       dispatch(
         updateStreamingMessage({
           streamingId: userStreamingIdRef.current,
-          // finalMessage: finalTranscript,
+          finalMessage: finalTranscript,
           isComplete: true,
         })
       );
+      dispatch(
+        clearStreamingContent({ streamingId: userStreamingIdRef.current })
+      );
       userStreamingIdRef.current = null;
       setCurrentStreamingId(null);
-      if (!audioSessionRef.current) {
-        botStreamingIdRef.current = null;
-      }
     },
     [dispatch]
   );
@@ -298,6 +302,9 @@ const ChatPage = () => {
   const handleVoiceAudioStreamComplete = useCallback(
     (data) => {
       const session_id = `bot_${data.request_id}`;
+      if (!botStreamingIdRef.current) {
+        botStreamingIdRef.current = session_id;
+      }
       const audio_chunks = data.data.content || [];
       if (!session_id) return;
 
@@ -373,7 +380,9 @@ const ChatPage = () => {
       }
 
       if (requirements_complete) dispatch(setRequirementsComplete(true));
-
+      dispatch(
+        clearStreamingContent({ streamingId: botStreamingIdRef.current })
+      );
       botStreamingIdRef.current = null;
       audioChunksRef.current = [];
       audioSessionRef.current = null;
