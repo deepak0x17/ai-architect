@@ -29,6 +29,16 @@ const useAudio = () => {
   const activeAudioSourcesRef = useRef(new Set());
   const activeHTMLAudioRef = useRef(null);
 
+  // DEBUG: Log state changes
+  useEffect(() => {
+    console.log("🎵 useAudio state changed:", {
+      isRecording,
+      isPlaying,
+      error,
+      mediaRecorderState: mediaRecorderRef.current?.state || "null",
+    });
+  }, [isRecording, isPlaying, error]);
+
   // Initialize streaming audio context
   useEffect(() => {
     try {
@@ -52,6 +62,7 @@ const useAudio = () => {
 
   // Start recording audio
   const startRecording = useCallback(async () => {
+    console.log("🎤 START RECORDING: Beginning startRecording function");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -61,28 +72,43 @@ const useAudio = () => {
           channelCount: 1,
         },
       });
+      console.log("✅ START RECORDING: Stream initialized successfully");
 
       streamRef.current = stream;
 
       // Set up audio visualization
-      audioContextRef.current = new (window.AudioContext ||
-        window.webkitAudioContext)();
-      analyserRef.current = audioContextRef.current.createAnalyser();
+      audioContextRef.current = new window.AudioContext();
       const source = audioContextRef.current.createMediaStreamSource(stream);
+
+      analyserRef.current = audioContextRef.current.createAnalyser();
       source.connect(analyserRef.current);
 
       analyserRef.current.fftSize = 256;
       const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+      // console.log("🔊 START RECORDING: Audio analysis setup complete");
 
       const updateAudioLevel = () => {
-        if (!analyserRef.current) return;
+        if (
+          !analyserRef.current ||
+          !mediaRecorderRef.current ||
+          mediaRecorderRef.current.state !== "recording"
+        ) {
+          // console.log(
+          //   "🔄 Audio level update stopped - no analyser or not recording"
+          // );
+          return;
+        }
 
         analyserRef.current.getByteFrequencyData(dataArray);
         const average =
           dataArray.reduce((sum, value) => sum + value, 0) / dataArray.length;
         setAudioLevel((average / 255) * 100);
 
-        if (isRecording) {
+        // Use the ref to check if we should continue
+        if (
+          mediaRecorderRef.current &&
+          mediaRecorderRef.current.state === "recording"
+        ) {
           animationFrameRef.current = requestAnimationFrame(updateAudioLevel);
         }
       };
@@ -95,66 +121,212 @@ const useAudio = () => {
 
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
+      console.log("📱 START RECORDING: MediaRecorder created");
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
+          // console.log("📊 Data chunk available, size:", event.data.size);
           audioChunksRef.current.push(event.data);
         }
       };
 
+      mediaRecorder.onstart = () => {
+        console.log("🔴 MediaRecorder.onstart: Recording has started!");
+        setIsRecording(true);
+        setError(null);
+      };
+
+      mediaRecorder.onstop = () => {
+        console.log("⏹️ MediaRecorder.onstop: Recording has stopped!");
+        setIsRecording(false);
+        setAudioLevel(0);
+      };
+
+      mediaRecorder.onerror = (event) => {
+        console.error("💥 MediaRecorder.onerror:", event.error);
+        setError("Recording error occurred");
+        setIsRecording(false);
+      };
+
+      console.log("▶️ START RECORDING: About to call mediaRecorder.start()");
       mediaRecorder.start(100);
-      setIsRecording(true);
-      setError(null);
+      console.log(
+        "✅ START RECORDING: mediaRecorder.start() called successfully"
+      );
 
       updateAudioLevel();
     } catch (err) {
-      console.error("Error starting recording:", err);
+      console.error("💥 START RECORDING ERROR:", err);
       setError("Could not access microphone");
+      setIsRecording(false);
     }
-  }, [isRecording]);
+  }, []);
 
   // Stop recording and return audio data
-  const stopRecording = useCallback(() => {
-    return new Promise((resolve) => {
-      if (mediaRecorderRef.current && isRecording) {
-        mediaRecorderRef.current.onstop = async () => {
-          const audioBlob = new Blob(audioChunksRef.current, {
-            type: "audio/webm",
-          });
+  // Add this debug version of stopRecording to your useAudio.js
+  // Replace the existing stopRecording function with this one
 
-          // Convert to base64
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Audio = reader.result.split(",")[1];
-            resolve(base64Audio);
-          };
-          reader.readAsDataURL(audioBlob);
+  const stopRecording = useCallback(() => {
+    console.log("🛑 stopRecording CALLED:", Date.now());
+    console.log("🛑 Current isRecording:", isRecording);
+    console.log("🛑 MediaRecorder exists:", !!mediaRecorderRef.current);
+    console.log("🛑 MediaRecorder state:", mediaRecorderRef.current?.state);
+
+    return new Promise((resolve) => {
+      console.log("🛑 STOP RECORDING: Inside Promise");
+      console.log(
+        "🛑 STOP RECORDING: mediaRecorderRef.current:",
+        mediaRecorderRef.current
+      );
+      console.log(
+        "🛑 STOP RECORDING: mediaRecorder state:",
+        mediaRecorderRef.current?.state
+      );
+
+      // Check if mediaRecorder exists and is in recording state
+      if (
+        mediaRecorderRef.current &&
+        mediaRecorderRef.current.state === "recording"
+      ) {
+        console.log(
+          "✅ STOP RECORDING: MediaRecorder found and is recording, proceeding to stop"
+        );
+
+        // Set up the stop handler BEFORE calling stop
+        mediaRecorderRef.current.onstop = async () => {
+          console.log(
+            "🎯 STOP RECORDING: MediaRecorder onstop event triggered"
+          );
+
+          try {
+            console.log(
+              "📦 STOP RECORDING: Creating audio blob from",
+              audioChunksRef.current.length,
+              "chunks"
+            );
+            const audioBlob = new Blob(audioChunksRef.current, {
+              type: "audio/webm",
+            });
+            console.log(
+              "📦 STOP RECORDING: Audio blob created, size:",
+              audioBlob.size
+            );
+
+            // Convert to base64
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64Audio = reader.result.split(",")[1];
+              console.log(
+                "📤 STOP RECORDING: Audio converted to base64, length:",
+                base64Audio?.length || 0
+              );
+              resolve(base64Audio);
+            };
+            reader.onerror = (error) => {
+              console.error("💥 STOP RECORDING: FileReader error:", error);
+              resolve(null);
+            };
+            console.log("🔄 STOP RECORDING: Starting FileReader conversion");
+            reader.readAsDataURL(audioBlob);
+          } catch (error) {
+            console.error(
+              "💥 STOP RECORDING: Error processing audio blob:",
+              error
+            );
+            resolve(null);
+          }
 
           // Cleanup
-          if (streamRef.current) {
-            streamRef.current.getTracks().forEach((track) => track.stop());
-          }
-          if (audioContextRef.current) {
-            audioContextRef.current.close();
-          }
-          if (animationFrameRef.current) {
-            cancelAnimationFrame(animationFrameRef.current);
-          }
+          console.log("🧹 STOP RECORDING: Starting cleanup");
+          try {
+            if (streamRef.current) {
+              streamRef.current.getTracks().forEach((track, index) => {
+                track.stop();
+                console.log(`🎵 STOP RECORDING: Track ${index} stopped`);
+              });
+              streamRef.current = null;
+            }
+            if (
+              audioContextRef.current &&
+              audioContextRef.current.state !== "closed"
+            ) {
+              audioContextRef.current.close();
+              audioContextRef.current = null;
+              console.log("🔊 STOP RECORDING: Audio context closed");
+            }
+            if (animationFrameRef.current) {
+              cancelAnimationFrame(animationFrameRef.current);
+              animationFrameRef.current = null;
+              console.log("🎞️ STOP RECORDING: Animation frame cancelled");
+            }
 
-          setIsRecording(false);
-          setAudioLevel(0);
+            // Reset refs
+            mediaRecorderRef.current = null;
+            analyserRef.current = null;
+            audioChunksRef.current = [];
+
+            console.log("✅ STOP RECORDING: Cleanup completed successfully");
+          } catch (cleanupError) {
+            console.error(
+              "💥 STOP RECORDING: Error during cleanup:",
+              cleanupError
+            );
+          }
         };
 
-        mediaRecorderRef.current.stop();
+        // Actually stop the recording
+        try {
+          console.log("⏹️ STOP RECORDING: About to call mediaRecorder.stop()");
+          mediaRecorderRef.current.stop();
+          console.log(
+            "✅ STOP RECORDING: mediaRecorder.stop() called successfully"
+          );
+        } catch (stopError) {
+          console.error(
+            "💥 STOP RECORDING: Error calling mediaRecorder.stop():",
+            stopError
+          );
+          setIsRecording(false);
+          resolve(null);
+        }
       } else {
+        console.log(
+          "❌ STOP RECORDING: No active recording found or mediaRecorder not in recording state"
+        );
+        console.log(
+          "❌ STOP RECORDING: MediaRecorder:",
+          mediaRecorderRef.current
+        );
+        console.log(
+          "❌ STOP RECORDING: MediaRecorder state:",
+          mediaRecorderRef.current?.state
+        );
+
+        // NEW DEBUG: Check what's actually happening with state
+        console.log("🔍 STOP RECORDING: Detailed state analysis:");
+        console.log(
+          "  - mediaRecorderRef.current exists:",
+          !!mediaRecorderRef.current
+        );
+        console.log(
+          "  - mediaRecorderRef.current.state:",
+          mediaRecorderRef.current?.state
+        );
+        console.log("  - Expected state: 'recording'");
+        console.log(
+          "  - State match:",
+          mediaRecorderRef.current?.state === "recording"
+        );
+        console.log("  - isRecording state variable:", isRecording);
+
+        setIsRecording(false);
         resolve(null);
       }
     });
-  }, [isRecording]);
-
+  }, [isRecording]); // Make sure isRecording is in the dependency array
   // Enhanced stop all audio function
   const stopAllAudio = useCallback(() => {
-    console.log("Stopping all audio playback");
+    console.log("🔇 Stopping all audio playback");
 
     // Stop streaming audio
     isPlayingStreamRef.current = false;
@@ -202,7 +374,7 @@ const useAudio = () => {
     setIsPlaying(false);
     setError(null);
 
-    console.log("All audio stopped successfully");
+    console.log("✅ All audio stopped successfully");
   }, []);
 
   // Start streaming audio session

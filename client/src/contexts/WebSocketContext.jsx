@@ -1,271 +1,295 @@
-/* eslint-disable react-refresh/only-export-components */
+// src/contexts/WebSocketContext.jsx
 import React, {
   createContext,
   useContext,
   useEffect,
-  useRef,
   useState,
+  useRef,
   useCallback,
 } from "react";
+import { toast } from "react-toastify";
 
-const WebSocketContext = createContext(null);
+const WebSocketContext = createContext({
+  isConnected: false,
+  clientId: null,
+  sendMessage: () => {},
+  addMessageListener: () => () => {},
+  connectionStatus: "disconnected",
+});
 
 export const useGlobalWebSocket = () => {
-  const ctx = useContext(WebSocketContext);
-  if (!ctx)
-    throw new Error("useGlobalWebSocket must be used within WebSocketProvider");
-  return ctx;
+  const context = useContext(WebSocketContext);
+  if (!context) {
+    throw new Error(
+      "useGlobalWebSocket must be used within a WebSocketProvider"
+    );
+  }
+  return context;
 };
 
-export function WebSocketProvider({
-  children,
-  httpBase = "http://localhost:8000/ws",
-  wsBase = "ws://localhost:8000/ws",
-}) {
+export const WebSocketProvider = ({ children, baseUrl }) => {
+  const [isConnected, setIsConnected] = useState(false);
+  const [clientId, setClientId] = useState(null);
+  const [connectionStatus, setConnectionStatus] = useState("disconnected");
+
   const wsRef = useRef(null);
-  const listenersRef = useRef(new Set());
+  const messageListenersRef = useRef(new Set());
+  const reconnectTimeoutRef = useRef(null);
   const reconnectAttemptsRef = useRef(0);
   const maxReconnectAttempts = 5;
-  const reconnectTimeoutRef = useRef(null);
-  const pingIntervalRef = useRef(null);
+  const reconnectDelay = 3000;
 
-  const [isConnected, setIsConnected] = useState(false);
-  const [clientId, setClientId] = useState(() => {
-    // reuse existing client id if present
-    return localStorage.getItem("client_id") || null;
-  });
-  const [error, setError] = useState(null);
+  // Generate client ID
+  const generateClientId = useCallback(() => {
+    return `client_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }, []);
 
-  // Helper to notify all listeners with parsed JSON
-  const _dispatchMessage = useCallback((event) => {
-    try {
-      console.log(event);
-      const data = JSON.parse(event.data);
-      for (const cb of listenersRef.current) {
+  // Send message through WebSocket
+  const sendMessage = useCallback(
+    (message) => {
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         try {
-          cb(data);
-        } catch (e) {
-          console.error("ws listener error", e);
-        }
-      }
-    } catch (err) {
-      console.error("Error parsing WS message", err);
-    }
-  }, []);
+          const messageWithMeta = {
+            ...message,
+            timestamp: Date.now(),
+            client_id: clientId,
+          };
 
-  // FIXED: Ping mechanism to keep connection alive
-  const startPingInterval = useCallback(() => {
-    if (pingIntervalRef.current) {
-      clearInterval(pingIntervalRef.current);
-    }
+          // Map frontend message types to backend expected format
+          let formattedMessage;
 
-    pingIntervalRef.current = setInterval(() => {
-      if (wsRef.current?.readyState === WebSocket.OPEN) {
-        try {
-          wsRef.current.send(JSON.stringify({ event: "request.ping" }));
-        } catch (err) {
-          console.error("Error sending ping:", err);
-        }
-      }
-    }, 30000); // Ping every 30 seconds
-  }, []);
+          switch (message.type) {
+            case "text_message":
+              formattedMessage = {
+                event: "request.text",
+                data: { message: message.message },
+              };
+              break;
 
-  const stopPingInterval = useCallback(() => {
-    if (pingIntervalRef.current) {
-      clearInterval(pingIntervalRef.current);
-      pingIntervalRef.current = null;
-    }
-  }, []);
+            case "voice_message":
+              formattedMessage = {
+                event: "request.voice",
+                data: { audio_data: message.audio_data },
+              };
+              break;
 
-  // open socket (ensures we use saved clientId)
-  const _connect = useCallback(
-    async (explicitClientId = null) => {
-      try {
-        let id = explicitClientId || clientId;
+            case "mode_change":
+              formattedMessage = {
+                event: "request.mode_change",
+                data: { mode: message.mode },
+              };
+              break;
 
-        // If no client id exists, obtain from server (one-time)
-        if (!id) {
-          const res = await fetch(`${httpBase}/generate-client-id`);
-          if (!res.ok) throw new Error("failed to get client id");
-          const body = await res.json();
-          id = body.client_id;
-          localStorage.setItem("client_id", id);
-          setClientId(id);
-        }
-
-        // FIXED: Close existing connection before creating new one
-        if (wsRef.current) {
-          try {
-            wsRef.current.close(1000, "reconnecting");
-          } catch (e) {
-            console.warn("Error closing existing connection:", e);
+            default:
+              formattedMessage = messageWithMeta;
           }
+
+          wsRef.current.send(JSON.stringify(formattedMessage));
+          console.log(
+            "📤 Message sent:",
+            formattedMessage.event,
+            formattedMessage.data
+          );
+        } catch (error) {
+          console.error("Error sending message:", error);
+          toast.error("Failed to send message");
         }
-
-        const url = `${wsBase}/${id}`;
-        console.log("Connecting to WebSocket:", url);
-        const ws = new WebSocket(url);
-        wsRef.current = ws;
-
-        ws.onopen = () => {
-          console.log("Global WebSocket connected", id);
-          setIsConnected(true);
-          setError(null);
-          reconnectAttemptsRef.current = 0;
-          startPingInterval(); // FIXED: Start ping after connection
-        };
-
-        ws.onmessage = _dispatchMessage;
-
-        ws.onclose = (ev) => {
-          console.log("Global WebSocket closed", ev.code, ev.reason);
-          setIsConnected(false);
-          stopPingInterval(); // FIXED: Stop ping on close
-
-          // FIXED: Only try to reconnect for unexpected disconnections
-          if (
-            ev.code !== 1000 && // Normal closure
-            ev.code !== 1001 && // Going away (page navigation)
-            reconnectAttemptsRef.current < maxReconnectAttempts
-          ) {
-            reconnectAttemptsRef.current += 1;
-            const delay = Math.min(2000 * reconnectAttemptsRef.current, 10000);
-            console.log(
-              `Attempting reconnect ${reconnectAttemptsRef.current} in ${delay}ms`
-            );
-
-            // Clear any existing timeout
-            if (reconnectTimeoutRef.current) {
-              clearTimeout(reconnectTimeoutRef.current);
-            }
-
-            reconnectTimeoutRef.current = setTimeout(() => {
-              console.log("Reconnecting...");
-              _connect(id);
-            }, delay);
-          } else if (ev.code === 1000 || ev.code === 1001) {
-            console.log("WebSocket closed normally, not reconnecting");
-          } else {
-            console.log("Max reconnection attempts reached");
-            setError("Connection lost. Please refresh the page.");
-          }
-        };
-
-        ws.onerror = (err) => {
-          console.error("Global WebSocket error", err);
-          setError("WebSocket connection error");
-        };
-      } catch (err) {
-        console.error("Global WS connect error", err);
-        setError(String(err));
+      } else {
+        console.warn("WebSocket not connected. Message not sent:", message);
+        toast.warning("Not connected. Message not sent.");
       }
     },
-    [
-      clientId,
-      httpBase,
-      wsBase,
-      _dispatchMessage,
-      startPingInterval,
-      stopPingInterval,
-    ]
+    [clientId]
   );
 
-  // init on mount
-  useEffect(() => {
-    _connect().catch(console.error);
+  // Add message listener
+  const addMessageListener = useCallback((listener) => {
+    messageListenersRef.current.add(listener);
 
-    // FIXED: Handle page visibility changes to maintain connection
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        // Page became visible, check connection
-        if (wsRef.current?.readyState !== WebSocket.OPEN) {
-          console.log("Page visible but WebSocket not open, reconnecting...");
-          _connect().catch(console.error);
+    // Return cleanup function
+    return () => {
+      messageListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  // Broadcast message to all listeners
+  const broadcastMessage = useCallback((message) => {
+    messageListenersRef.current.forEach((listener) => {
+      try {
+        listener(message);
+      } catch (error) {
+        console.error("Error in message listener:", error);
+      }
+    });
+  }, []);
+
+  // Connect to WebSocket
+  const connect = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      return; // Already connected
+    }
+
+    const id = clientId || generateClientId();
+    if (!clientId) setClientId(id);
+
+    const wsUrl = `${baseUrl}/${id}`;
+    console.log("🔌 Connecting to WebSocket:", wsUrl);
+
+    setConnectionStatus("connecting");
+
+    try {
+      wsRef.current = new WebSocket(wsUrl);
+
+      wsRef.current.onopen = () => {
+        console.log("✅ WebSocket connected");
+        setIsConnected(true);
+        setConnectionStatus("connected");
+        reconnectAttemptsRef.current = 0;
+
+        // Send initial ping
+        setTimeout(() => {
+          sendMessage({ event: "request.ping" });
+        }, 1000);
+
+        toast.success("Connected to server", {
+          autoClose: 2000,
+          toastId: "ws_connected",
+        });
+      };
+
+      wsRef.current.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          console.log("📥 Message received:", message.event, message.data);
+
+          // Broadcast to all listeners
+          broadcastMessage(message);
+        } catch (error) {
+          console.error("Error parsing WebSocket message:", error);
         }
+      };
+
+      wsRef.current.onclose = (event) => {
+        console.log("🔌 WebSocket closed:", event.code, event.reason);
+        setIsConnected(false);
+        setConnectionStatus("disconnected");
+
+        // Attempt reconnection if not intentional close
+        if (
+          event.code !== 1000 &&
+          reconnectAttemptsRef.current < maxReconnectAttempts
+        ) {
+          setConnectionStatus("reconnecting");
+          reconnectAttemptsRef.current += 1;
+
+          console.log(
+            `🔄 Reconnecting... Attempt ${reconnectAttemptsRef.current}/${maxReconnectAttempts}`
+          );
+
+          reconnectTimeoutRef.current = setTimeout(() => {
+            connect();
+          }, reconnectDelay * reconnectAttemptsRef.current);
+
+          toast.warning(
+            `Connection lost. Reconnecting... (${reconnectAttemptsRef.current}/${maxReconnectAttempts})`,
+            {
+              autoClose: false,
+              toastId: "ws_reconnecting",
+            }
+          );
+        } else if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
+          setConnectionStatus("failed");
+          toast.error("Failed to reconnect. Please refresh the page.", {
+            autoClose: false,
+            toastId: "ws_failed",
+          });
+        }
+      };
+
+      wsRef.current.onerror = (error) => {
+        console.error("❌ WebSocket error:", error);
+        setConnectionStatus("error");
+        toast.error("Connection error occurred", {
+          toastId: "ws_error",
+        });
+      };
+    } catch (error) {
+      console.error("Error creating WebSocket:", error);
+      setConnectionStatus("error");
+      toast.error("Failed to create connection");
+    }
+  }, [baseUrl, clientId, generateClientId, sendMessage, broadcastMessage]);
+
+  // Disconnect WebSocket
+  const disconnect = useCallback(() => {
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+
+    if (wsRef.current) {
+      wsRef.current.close(1000, "Intentional disconnect");
+      wsRef.current = null;
+    }
+
+    setIsConnected(false);
+    setConnectionStatus("disconnected");
+  }, []);
+
+  // Initialize connection on mount
+  useEffect(() => {
+    connect();
+
+    // Cleanup on unmount
+    return () => {
+      disconnect();
+    };
+  }, [connect, disconnect]);
+
+  // Handle visibility change (reconnect when tab becomes visible)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        !isConnected &&
+        connectionStatus !== "connecting"
+      ) {
+        console.log("🔄 Tab became visible, attempting to reconnect...");
+        connect();
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    // FIXED: Better cleanup on page unload
-    const onBeforeUnload = () => {
-      try {
-        stopPingInterval();
-        if (reconnectTimeoutRef.current) {
-          clearTimeout(reconnectTimeoutRef.current);
-        }
-        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-          wsRef.current.close(1001, "page unloading");
-        }
-      } catch (e) {
-        console.error("Error during cleanup:", e);
-      }
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-
-    return () => {
+    return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      stopPingInterval();
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
-      }
-      // FIXED: Don't close the connection on provider unmount for navigation
-      // Only close if the page is actually being unloaded
-    };
-  }, [_connect, stopPingInterval]);
+  }, [isConnected, connectionStatus, connect]);
 
-  // Public API
-  const sendMessage = useCallback((message) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      try {
-        ws.send(JSON.stringify(message));
-        return true;
-      } catch (err) {
-        console.error("Error sending message:", err);
-        return false;
-      }
-    }
-    console.warn("Global WS is not open, state:", ws?.readyState);
-    return false;
-  }, []);
+  // Heartbeat to keep connection alive
+  useEffect(() => {
+    if (!isConnected) return;
 
-  const addMessageListener = useCallback((cb) => {
-    listenersRef.current.add(cb);
-    return () => {
-      listenersRef.current.delete(cb);
-    };
-  }, []);
-
-  const reconnect = useCallback(() => {
-    // force reconnect: close then open again using stored clientId
-    console.log("Manual reconnect requested");
-    reconnectAttemptsRef.current = 0; // Reset counter
-    try {
-      if (wsRef.current) {
-        wsRef.current.close(4000, "manual reconnect");
+    const heartbeat = setInterval(() => {
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        sendMessage({ event: "request.ping" });
       }
-    } catch (e) {
-      console.warn("Error closing for manual reconnect:", e);
-    }
-    _connect(clientId);
-  }, [_connect, clientId]);
+    }, 30000); // Send ping every 30 seconds
+
+    return () => clearInterval(heartbeat);
+  }, [isConnected, sendMessage]);
+
+  const value = {
+    isConnected,
+    clientId,
+    connectionStatus,
+    sendMessage,
+    addMessageListener,
+    connect,
+    disconnect,
+  };
 
   return (
-    <WebSocketContext.Provider
-      value={{
-        ws: wsRef.current,
-        isConnected,
-        clientId,
-        error,
-        sendMessage,
-        addMessageListener,
-        reconnect,
-      }}
-    >
+    <WebSocketContext.Provider value={value}>
       {children}
     </WebSocketContext.Provider>
   );
-}
+};

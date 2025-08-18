@@ -1,3 +1,5 @@
+// src/App.jsx
+import React from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -5,12 +7,18 @@ import {
   Navigate,
   RouterProvider,
 } from "react-router-dom";
+import { Provider } from "react-redux";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-import RootLayout from "./components/RootLayout";
+import RootLayout from "./components/layout/RootLayout";
 import ChatPage from "./pages/ChatPage";
 import ArchitecturePage from "./pages/ArchitecturePage";
 import { WebSocketProvider } from "./contexts/WebSocketContext";
-import { ToastContainer } from "react-toastify";
+import store from "./store";
+
+// Import global styles
+import "./styles/globals.css";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -24,12 +32,27 @@ const router = createBrowserRouter(
 
 const App = () => {
   return (
-    <>
+    <Provider store={store}>
       <WebSocketProvider baseUrl="ws://localhost:8000/ws">
-        <ToastContainer />
         <RouterProvider router={router} />
+
+        {/* Toast Container with custom styling */}
+        <ToastContainer
+          position="top-right"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="colored"
+          className="toast-container"
+          toastClassName="toast-item"
+        />
       </WebSocketProvider>
-    </>
+    </Provider>
   );
 };
 

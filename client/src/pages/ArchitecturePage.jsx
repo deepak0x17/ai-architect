@@ -1,3 +1,4 @@
+// src/pages/ArchitecturePage.jsx
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useGenerateArchitectureMutation } from "../slices/architectureApiSlice";
@@ -13,7 +14,15 @@ import {
   Server,
   Eye,
   EyeOff,
+  Image as ImageIcon,
+  Code,
+  Zap,
 } from "lucide-react";
+import { Card } from "../components/ui/Card";
+import { Badge } from "../components/ui/Badge";
+import Button from "../components/ui/Button";
+import { LoadingSpinner } from "../components/ui/LoadingSpinner";
+import { toast } from "react-toastify";
 
 const ArchitecturePage = () => {
   const dispatch = useDispatch();
@@ -34,11 +43,6 @@ const ArchitecturePage = () => {
     for (let i = messages.length - 1; i >= 0; i--) {
       const message = messages[i];
       if (message.sender === "bot") {
-        console.log("Found final analysis:", {
-          response: message.message.response,
-          final_architecture: message.message.final_architecture,
-          requirements_understood: message.message.requirements_understood,
-        });
         return {
           response: message.message.response,
           final_architecture: message.message.final_architecture,
@@ -46,7 +50,6 @@ const ArchitecturePage = () => {
         };
       }
     }
-    console.log("No final analysis found");
     return null;
   };
 
@@ -54,7 +57,7 @@ const ArchitecturePage = () => {
     const finalAnalysis = getFinalAnalysis();
 
     if (!finalAnalysis) {
-      alert(
+      toast.error(
         "No final analysis found. Please complete the requirements gathering first."
       );
       return;
@@ -73,9 +76,11 @@ const ArchitecturePage = () => {
       setArchResponse(response.architecture_response);
       setSecurityResponse(response.security_response);
       setGenerationStatus("success");
+      toast.success("Architecture generated successfully!");
     } catch (err) {
       console.error("Architecture generation failed:", err);
       setGenerationStatus("error");
+      toast.error("Failed to generate architecture. Please try again.");
     }
   };
 
@@ -97,9 +102,11 @@ const ArchitecturePage = () => {
       setArchResponse(response.architecture_response);
       setSecurityResponse(response.security_response);
       setGenerationStatus("success");
+      toast.success("Architecture regenerated successfully!");
     } catch (err) {
       console.error("Architecture regeneration failed:", err);
       setGenerationStatus("error");
+      toast.error("Failed to regenerate architecture. Please try again.");
     }
   };
 
@@ -123,130 +130,143 @@ const ArchitecturePage = () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+
+    toast.success("Architecture downloaded successfully!");
   };
 
   const renderStatusPanel = () => (
-    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-      <div className="flex items-center justify-between">
+    <Card className="p-6 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-4">
           {requirementsComplete ? (
             <>
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full">
-                <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-3 bg-accent/10 rounded-full">
+                <CheckCircle className="w-6 h-6 text-accent" />
               </div>
               <div>
-                <h3 className="font-semibold text-emerald-700 dark:text-emerald-300">
+                <h3 className="font-bold text-accent text-lg">
                   Requirements Complete
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Ready to generate architecture
+                <p className="text-textMuted">
+                  Ready to generate your secure architecture
                 </p>
               </div>
             </>
           ) : (
             <>
-              <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-full">
-                <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full">
+                <AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-amber-700 dark:text-amber-300">
+                <h3 className="font-bold text-yellow-700 dark:text-yellow-300 text-lg">
                   Requirements Incomplete
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Complete the chat conversation first
+                <p className="text-textMuted">
+                  Complete the chat conversation first to gather requirements
                 </p>
               </div>
             </>
           )}
         </div>
 
-        <div className="flex space-x-3">
+        <div className="flex flex-wrap gap-3">
           {archResponse && (
             <>
-              <button
+              <Button
                 onClick={handleRegenerateArchitecture}
                 disabled={generationStatus === "generating"}
-                className="flex items-center space-x-2 px-4 py-2 bg-slate-600 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl transition-colors disabled:opacity-50 shadow-sm"
+                variant="secondary"
+                icon={generationStatus === "generating" ? Loader : RefreshCw}
+                loading={generationStatus === "generating"}
               >
-                {generationStatus === "generating" ? (
-                  <Loader className="w-4 h-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="w-4 h-4" />
-                )}
-                <span className="text-sm font-medium">Regenerate</span>
-              </button>
+                Regenerate
+              </Button>
 
-              <button
+              <Button
                 onClick={downloadArchitecture}
-                className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-xl transition-colors shadow-sm"
+                variant="accent"
+                icon={Download}
               >
-                <Download className="w-4 h-4" />
-                <span className="text-sm font-medium">Download</span>
-              </button>
+                Download
+              </Button>
             </>
           )}
 
-          <button
+          <Button
             onClick={handleGenerateArchitecture}
             disabled={
               !requirementsComplete || generationStatus === "generating"
             }
-            className="flex items-center space-x-2 px-6 py-2 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            variant="primary"
+            size="lg"
+            icon={generationStatus === "generating" ? Loader : Layers}
+            loading={generationStatus === "generating"}
+            className="shadow-lg hover:shadow-xl"
           >
-            {generationStatus === "generating" ? (
-              <Loader className="w-4 h-4 animate-spin" />
-            ) : (
-              <Layers className="w-4 h-4" />
-            )}
-            <span className="text-sm font-medium">
-              {generationStatus === "generating"
-                ? "Generating..."
-                : "Generate Architecture"}
-            </span>
-          </button>
+            {generationStatus === "generating"
+              ? "Generating..."
+              : "Generate Architecture"}
+          </Button>
         </div>
       </div>
 
       {/* Generation Progress */}
       {generationStatus === "generating" && (
-        <div className="mt-6">
-          <div className="bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
-            <div className="bg-slate-800 dark:bg-slate-600 h-full rounded-full animate-pulse w-3/4 transition-all duration-1000" />
+        <div className="mt-6 animate-fade-in">
+          <div className="bg-surface border border-border rounded-full h-3 overflow-hidden">
+            <div className="bg-gradient-to-r from-accent to-secondary h-full rounded-full animate-pulse w-3/4 transition-all duration-1000" />
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
-            Generating secure architecture and security assessment...
+          <p className="text-textMuted mt-3 text-center">
+            🔄 Generating secure architecture and security assessment...
           </p>
         </div>
       )}
 
       {/* Error Display */}
       {generationStatus === "error" && (
-        <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
-          <p className="text-red-700 dark:text-red-300 font-medium">
-            Failed to generate architecture. Please try again or check the
-            requirements.
-          </p>
-          {error && (
-            <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-              {error.message}
-            </p>
-          )}
-        </div>
+        <Card className="mt-6 p-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
+          <div className="flex items-center space-x-3">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+            <div>
+              <p className="text-red-700 dark:text-red-300 font-medium">
+                Failed to generate architecture
+              </p>
+              {error && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                  {error.message ||
+                    "Please try again or check the requirements."}
+                </p>
+              )}
+            </div>
+          </div>
+        </Card>
       )}
-    </div>
+    </Card>
   );
 
-  const renderTabButton = (tab, label, icon) => (
+  const tabs = [
+    { id: "overview", label: "Overview", icon: Layers },
+    { id: "diagram", label: "Diagram", icon: ImageIcon },
+    { id: "components", label: "Components", icon: Server },
+    { id: "security", label: "Security", icon: Shield },
+  ];
+
+  const renderTabButton = (tab) => (
     <button
-      onClick={() => setSelectedTab(tab)}
-      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium ${
-        selectedTab === tab
-          ? "bg-slate-800 dark:bg-slate-600 text-white shadow-sm"
-          : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
-      }`}
+      key={tab.id}
+      onClick={() => setSelectedTab(tab.id)}
+      className={`
+        flex items-center space-x-2 px-4 py-3 rounded-xl font-medium text-sm
+        transition-all duration-300 hover:scale-105 active:scale-95
+        ${
+          selectedTab === tab.id
+            ? "bg-primary text-white shadow-lg"
+            : "text-textSecondary hover:text-text hover:bg-surface"
+        }
+      `}
     >
-      {icon}
-      <span>{label}</span>
+      <tab.icon className="w-4 h-4" />
+      <span>{tab.label}</span>
     </button>
   );
 
@@ -254,99 +274,102 @@ const ArchitecturePage = () => {
     if (!archResponse || generationStatus !== "success") return null;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 animate-fade-in">
         {/* Tab Navigation */}
-        <div className="flex space-x-2 border-b border-slate-200 dark:border-slate-700 pb-4">
-          {renderTabButton(
-            "overview",
-            "Overview",
-            <Layers className="w-4 h-4" />
-          )}
-          {renderTabButton(
-            "diagram",
-            "Diagram",
-            <FileArchive className="w-4 h-4" />
-          )}
-          {renderTabButton(
-            "components",
-            "Components",
-            <Server className="w-4 h-4" />
-          )}
-          {renderTabButton(
-            "security",
-            "Security",
-            <Shield className="w-4 h-4" />
-          )}
-        </div>
+        <Card className="p-2">
+          <div className="flex flex-wrap gap-2">
+            {tabs.map(renderTabButton)}
+          </div>
+        </Card>
 
         {/* Tab Content */}
         {selectedTab === "overview" && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h2 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-200">
+          <Card className="p-6 shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-text flex items-center">
+              <Layers className="w-6 h-6 mr-3 text-accent" />
               Architecture Overview
             </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg">
-                <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card className="p-4 bg-surface hover:bg-surfaceHover transition-colors">
+                <h3 className="font-semibold text-text mb-2 flex items-center">
+                  <FileArchive className="w-4 h-4 mr-2 text-accent" />
                   Title
                 </h3>
-                <p className="text-slate-600 dark:text-slate-400">
-                  {archResponse.title}
-                </p>
-              </div>
-              <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg">
-                <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-2">
+                <p className="text-textSecondary">{archResponse.title}</p>
+              </Card>
+
+              <Card className="p-4 bg-surface hover:bg-surfaceHover transition-colors">
+                <h3 className="font-semibold text-text mb-2 flex items-center">
+                  <Zap className="w-4 h-4 mr-2 text-accent" />
                   Provider
                 </h3>
-                <p className="text-slate-600 dark:text-slate-400 uppercase font-medium">
+                <Badge variant="accent" className="uppercase font-medium">
                   {archResponse.architecture_design?.provider}
-                </p>
-              </div>
-              <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg">
-                <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-2">
+                </Badge>
+              </Card>
+
+              <Card className="p-4 bg-surface hover:bg-surfaceHover transition-colors">
+                <h3 className="font-semibold text-text mb-2 flex items-center">
+                  <Server className="w-4 h-4 mr-2 text-accent" />
                   Clusters
                 </h3>
-                <p className="text-slate-600 dark:text-slate-400">
+                <p className="text-textSecondary">
                   {archResponse.architecture_design?.cluster?.length || 0}{" "}
                   clusters
                 </p>
-              </div>
+              </Card>
             </div>
-          </div>
+          </Card>
         )}
 
         {selectedTab === "diagram" && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h2 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-200">
+          <Card className="p-6 shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-text flex items-center">
+              <ImageIcon className="w-6 h-6 mr-3 text-accent" />
               Architecture Diagram
             </h2>
-            <div className="bg-slate-100 dark:bg-slate-700 rounded-xl p-4 flex items-center justify-center">
+            <div className="bg-surface rounded-xl p-6 border border-border">
               <img
                 src={`http://localhost:8000/images/${archResponse.image_url}.png`}
                 alt="Architecture Diagram"
-                className="max-w-full h-auto rounded-lg shadow-sm border border-slate-200 dark:border-slate-600"
+                className="max-w-full h-auto rounded-lg shadow-lg border border-border mx-auto"
                 style={{ maxHeight: "600px" }}
+                onError={(e) => {
+                  e.target.style.display = "none";
+                  e.target.nextSibling.style.display = "block";
+                }}
               />
+              <div
+                className="hidden text-center py-12"
+                style={{ display: "none" }}
+              >
+                <ImageIcon className="w-16 h-16 text-textMuted mx-auto mb-4" />
+                <p className="text-textMuted">
+                  Architecture diagram not available
+                </p>
+              </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {selectedTab === "components" && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h2 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-200">
+          <Card className="p-6 shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-text flex items-center">
+              <Server className="w-6 h-6 mr-3 text-accent" />
               Architecture Components
             </h2>
-            <div className="space-y-4 max-h-96 overflow-y-auto">
+            <div className="space-y-6 max-h-96 overflow-y-auto">
               {archResponse.architecture_design?.cluster?.map(
                 (cluster, idx) => (
-                  <div
+                  <Card
                     key={idx}
-                    className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg"
+                    className="p-4 bg-surface hover:bg-surfaceHover transition-colors"
                   >
-                    <h3 className="font-semibold text-slate-800 dark:text-slate-200 mb-3">
+                    <h3 className="font-bold text-text mb-4 flex items-center">
+                      <Code className="w-5 h-5 mr-2 text-accent" />
                       {cluster.name}
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {(
                         cluster.aws_components ||
                         cluster.azure_components ||
@@ -355,57 +378,64 @@ const ArchitecturePage = () => {
                       ).map((component, compIdx) => (
                         <div
                           key={compIdx}
-                          className="bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-600"
+                          className="bg-background p-3 rounded-lg border border-border hover:border-borderHover transition-colors"
                         >
-                          <span className="text-sm text-slate-600 dark:text-slate-400">
+                          <span className="text-sm font-medium text-textSecondary">
                             {component.name}
                           </span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </Card>
                 )
               )}
+
+              {(!archResponse.architecture_design?.cluster ||
+                archResponse.architecture_design.cluster.length === 0) && (
+                <div className="text-center py-12">
+                  <Server className="w-16 h-16 text-textMuted mx-auto mb-4" />
+                  <p className="text-textMuted">No components available</p>
+                </div>
+              )}
             </div>
-          </div>
+          </Card>
         )}
 
         {selectedTab === "security" && securityResponse && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">
+          <Card className="p-6 shadow-lg">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-text flex items-center">
+                <Shield className="w-6 h-6 mr-3 text-accent" />
                 Security Assessment
               </h2>
-              <button
+              <Button
                 onClick={() => setShowSecurityDetails(!showSecurityDetails)}
-                className="flex items-center space-x-2 px-3 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors"
+                variant="ghost"
+                size="sm"
+                icon={showSecurityDetails ? EyeOff : Eye}
               >
-                {showSecurityDetails ? (
-                  <EyeOff className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-                ) : (
-                  <Eye className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-                )}
-                <span className="text-sm text-slate-600 dark:text-slate-400">
-                  {showSecurityDetails ? "Hide" : "Show"} Details
-                </span>
-              </button>
+                {showSecurityDetails ? "Hide" : "Show"} Details
+              </Button>
             </div>
 
             {showSecurityDetails && (
-              <div
-                className="prose prose-slate dark:prose-invert max-w-none text-sm"
-                dangerouslySetInnerHTML={{ __html: securityResponse }}
-                style={{
-                  maxHeight: "600px",
-                  overflowY: "auto",
-                  padding: "1rem",
-                  background: "rgb(248 250 252 / 0.5)",
-                  borderRadius: "0.75rem",
-                  border: "1px solid rgb(226 232 240)",
-                }}
-              />
+              <Card className="p-6 bg-surface border border-border max-h-96 overflow-y-auto">
+                <div
+                  className="prose-custom prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: securityResponse }}
+                />
+              </Card>
             )}
-          </div>
+
+            {!showSecurityDetails && (
+              <div className="text-center py-12">
+                <Shield className="w-16 h-16 text-textMuted mx-auto mb-4" />
+                <p className="text-textMuted">
+                  Click "Show Details" to view the security assessment
+                </p>
+              </div>
+            )}
+          </Card>
         )}
       </div>
     );
@@ -417,60 +447,70 @@ const ArchitecturePage = () => {
     const finalAnalysis = getFinalAnalysis();
 
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-        <h2 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-200">
+      <Card className="p-6 shadow-lg animate-fade-in">
+        <h2 className="text-2xl font-bold mb-4 text-text flex items-center">
+          <CheckCircle className="w-6 h-6 mr-3 text-accent" />
           Requirements Summary
         </h2>
-        <p className="text-slate-600 dark:text-slate-400 mb-6">
-          Based on your conversation, here's what we understand:
+        <p className="text-textMuted mb-6">
+          Based on your conversation, here's what we understand about your
+          requirements:
         </p>
 
         {finalAnalysis?.requirements_understood ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {Object.entries(finalAnalysis.requirements_understood).map(
               ([key, value]) => (
-                <div
+                <Card
                   key={key}
-                  className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg"
+                  className="p-4 bg-surface hover:bg-surfaceHover transition-colors"
                 >
-                  <h4 className="font-semibold text-slate-800 dark:text-slate-200 capitalize mb-2">
+                  <h4 className="font-semibold text-text capitalize mb-2 flex items-center">
+                    <div className="w-2 h-2 bg-accent rounded-full mr-2" />
                     {key.replace(/_/g, " ")}
                   </h4>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-textSecondary leading-relaxed">
                     {value}
                   </p>
-                </div>
+                </Card>
               )
             )}
           </div>
         ) : (
-          <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg text-center">
-            <p className="text-slate-500 dark:text-slate-400">
-              No requirements summary available.
+          <Card className="p-8 bg-surface text-center">
+            <AlertCircle className="w-12 h-12 text-textMuted mx-auto mb-4" />
+            <p className="text-textMuted">
+              No requirements summary available. Please complete the chat
+              conversation first.
             </p>
-          </div>
+          </Card>
         )}
-      </div>
+      </Card>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="max-w-7xl mx-auto p-6">
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2 text-slate-800 dark:text-slate-200">
+        <div className="mb-8 animate-slide-up">
+          <h1 className="text-4xl font-bold mb-3 text-text flex items-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-accent to-secondary rounded-xl flex items-center justify-center mr-4">
+              <Layers className="w-6 h-6 text-white" />
+            </div>
             Architecture Generation
           </h1>
-          <p className="text-slate-600 dark:text-slate-400">
-            Generate and review your secure cloud architecture
+          <p className="text-textMuted text-lg">
+            Generate and review your secure cloud architecture based on gathered
+            requirements
           </p>
         </div>
 
         {/* Status Panel */}
-        {renderStatusPanel()}
+        <div className="mb-8">{renderStatusPanel()}</div>
 
-        <div className="mt-8">
+        {/* Main Content */}
+        <div className="space-y-8">
           {/* Architecture Results */}
           {renderArchitectureResults()}
 
@@ -478,53 +518,6 @@ const ArchitecturePage = () => {
           {renderRequirementsSummary()}
         </div>
       </div>
-
-      <style jsx>{`
-        .prose table {
-          width: 100%;
-          border-collapse: collapse;
-          margin: 1rem 0;
-        }
-        .prose th,
-        .prose td {
-          border: 1px solid rgb(203 213 225);
-          padding: 0.5rem;
-          text-align: left;
-        }
-        .prose th {
-          background-color: rgb(248 250 252);
-          font-weight: 600;
-        }
-        .prose tr:nth-child(even) {
-          background-color: rgb(248 250 252 / 0.5);
-        }
-        .dark .prose th,
-        .dark .prose td {
-          border-color: rgb(71 85 105);
-        }
-        .dark .prose th {
-          background-color: rgb(51 65 85);
-        }
-        .dark .prose tr:nth-child(even) {
-          background-color: rgb(51 65 85 / 0.3);
-        }
-        .prose code {
-          background-color: rgb(226 232 240);
-          padding: 0.2rem 0.4rem;
-          border-radius: 0.25rem;
-          font-size: 0.875rem;
-        }
-        .dark .prose code {
-          background-color: rgb(71 85 105);
-        }
-        .prose ul,
-        .prose ol {
-          padding-left: 1.5rem;
-        }
-        .prose li {
-          margin: 0.5rem 0;
-        }
-      `}</style>
     </div>
   );
 };
