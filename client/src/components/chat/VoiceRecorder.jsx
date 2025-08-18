@@ -50,6 +50,18 @@ const VoiceRecorder = ({
           audioData ? "received" : "null"
         );
 
+        if (audioData) {
+          console.log("Audio datapresent" + audioData);
+        } else {
+          console.log("no audio data" + audioData);
+        }
+
+        if (onSendVoice) {
+          console.log("Onsec present");
+        } else {
+          console.log("Onsend not presernt");
+        }
+
         if (audioData && onSendVoice) {
           console.log("📤 Sending audio data to parent");
           onSendVoice(audioData);

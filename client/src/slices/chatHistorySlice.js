@@ -27,6 +27,7 @@ const chatHistorySlice = createSlice({
   reducers: {
     // FIXED: addMessage should only add complete messages or create streaming placeholders
     addMessage: (state, action) => {
+      console.info(action.payload);
       const newMessage = {
         ...action.payload,
         timestamp: Date.now(),
@@ -52,8 +53,13 @@ const chatHistorySlice = createSlice({
 
       // Initialize streaming state if needed
       if (action.payload.isStreaming && action.payload.streamingId) {
+        const content =
+          action.payload.sender === "user"
+            ? action.payload.message || action.payload.transcript || ""
+            : action.payload.response || "";
+
         state.streamingMessages[action.payload.streamingId] = {
-          content: action.payload.response || "", // empty string fallback
+          content: content,
           isComplete: false,
         };
       }
@@ -64,7 +70,12 @@ const chatHistorySlice = createSlice({
       const { streamingId, content, finalMessage, audioChunks, isComplete } =
         action.payload;
 
-      if (!streamingId) return;
+      console.info(action.payload);
+
+      if (!streamingId) {
+        console.info("No streaming Id");
+        return;
+      }
 
       // Initialize streaming data if it doesn't exist
       if (!state.streamingMessages[streamingId]) {
@@ -177,9 +188,9 @@ const chatHistorySlice = createSlice({
         if (messageIndex !== -1) {
           // FIXED: Append transcript content for real-time display
           const currentTranscript =
-            state.messages[messageIndex].transcript || "";
-          state.messages[messageIndex].transcript =
-            currentTranscript + transcript;
+            state.messages[messageIndex].transcript || "notfound";
+          state.messages[messageIndex].transcript = transcript;
+          state.messages[messageIndex].message = currentTranscript;
           state.messages[messageIndex].isStreaming = isStreaming;
         }
       }

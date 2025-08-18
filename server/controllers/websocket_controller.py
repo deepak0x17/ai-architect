@@ -11,7 +11,6 @@ from agents.chat_agent import get_chat_response_stream
 from agents.voice_agents import generate_n_stream_transcript, generate_n_stream_tts
 from datetime import datetime
 import uuid
-
 from utils.log import logger, dev_logger
 
 load_dotenv()
@@ -38,7 +37,7 @@ class WebSocketManager:
                 "mode": "voice",
                 "prev_chat_id": None,
                 "is_requirements_gathered": False,
-                "audio_session_id": None,
+                "audio_session_id": "",
             }
             logger.debug(f"client {client_id} connected")
         except WebSocketException as we:
@@ -63,9 +62,9 @@ class WebSocketManager:
     async def _send_message(
         self,
         client_id: Annotated[str, "Client Id"],
-        request_id: Annotated[str | None, "unique id of each request"],
         event: Annotated[str | None, "Event of the payload"],
         data: Annotated[dict, "message to be sent to client"] = {},
+        request_id: Annotated[str | None, "unique id of each request"] = "",
     ) -> Annotated[None, "Function to send message to client"]:
         """Function to send message to client"""
         if client_id in self.active_connections:
@@ -80,8 +79,10 @@ class WebSocketManager:
             try:
                 await self.active_connections[client_id].send_json(message)
                 logger.debug(f"Message sent to client - {client_id}")
+                # dev_logger.debug(f"Message sent to client - {client_id}")
             except Exception as e:
                 logger.error(f"Error sending message to {client_id}: {e}")
+                dev_logger.error(f"Error sending message to {client_id}: {e}")
 
     async def _send_audio(
         self,
@@ -109,13 +110,18 @@ class WebSocketManager:
 
             async for chunk in generate_n_stream_tts(message.get("text", "")):
                 if chunk.get("type") == "audio_stream":
+                    audio_content = chunk.get("content")
+                    if audio_content:
+                        base64_content = base64.b64encode(audio_content).decode("utf-8")
+                    else:
+                        base64_content = None
                     await self._send_message(
                         client_id=client_id,
                         request_id=audio_session_id,
                         event="response.audio.chunk",
                         data={
                             "chunk_id": chunk.get("chunk_id"),
-                            "content": chunk.get("content"),
+                            "content": base64_content,
                         },
                     )
 
@@ -150,15 +156,17 @@ class WebSocketManager:
         self,
         client_id: Annotated[str, "Client Id"],
         message: Annotated[str, "message sent by client"],
-        request_id: Annotated[str | None, "unique id of each request"] = None,
         is_audio_out: Annotated[bool, "Should audio be played"] = False,
     ) -> Annotated[
         None, "Function to handle text message sent by client and send response back"
     ]:
+        # dev_logger.warning("Request id recieveed", request_id)
+        session_id = str(uuid.uuid4())
+        logger.warning("handle text mess id", session_id)
 
-        print(f"Handling text message for client {client_id}: {message}")
+        # print(f"Handling text message for client {client_id}: {message}")
         try:
-            session_id = str(uuid.uuid4()) if not request_id else request_id
+
             state = self.conversation_states[client_id]
             self.message_id[client_id] = session_id
             self.text_chunks[session_id] = []
@@ -174,7 +182,7 @@ class WebSocketManager:
             ):
 
                 if chunk.get("type") == "stream_content":
-                    print(f"📄 Text streaming for session {session_id[:8]}")
+                    # print(f"📄 Text streaming for session {session_id[:8]}")
                     await self._send_message(
                         client_id,
                         request_id=session_id,
@@ -186,11 +194,14 @@ class WebSocketManager:
                         },
                     )
                     if is_audio_out:
+                        print("Audio true")
+                        dev_logger.debug("Is audio true")
                         text_for_audio = self._process_text_chunks(
                             chunk.get("content", ""), client_id
                         )
                         if text_for_audio:
-                            print(f"🎶 Sending audio for text: {text_for_audio}")
+                            dev_logger.debug("found audio array")
+                            print(f"🎶 Sending audio for text:")
                             await self._send_audio(
                                 client_id,
                                 request_id=session_id,
@@ -209,21 +220,23 @@ class WebSocketManager:
                     state["chat_history"].append(
                         {"sender": "bot", "message": chunk.get("full_response")}
                     )
+                    state["chat_history"] = state["chat_history"][-2:]
                     if chunk.get("is_requirements_gathered"):
                         state["is_requirements_gathered"] = True
+                    print("Sending final response")
 
-                        await self._send_message(
-                            client_id,
-                            request_id=session_id,
-                            event="response.text.complete",
-                            data={
-                                "content": chunk.get("full_response"),
-                                "chat_id": chunk.get("chat_id"),
-                                "is_requirements_gathered": state[
-                                    "is_requirements_gathered"
-                                ],
-                            },
-                        )
+                    await self._send_message(
+                        client_id,
+                        request_id=session_id,
+                        event="response.text.complete",
+                        data={
+                            "content": chunk.get("full_response"),
+                            "chat_id": chunk.get("chat_id"),
+                            "is_requirements_gathered": state[
+                                "is_requirements_gathered"
+                            ],
+                        },
+                    )
                 elif chunk.get("type") == "error":
                     await self._send_message(
                         client_id,
@@ -244,14 +257,16 @@ class WebSocketManager:
     ) -> Annotated[
         None, "Function to handle audio message sent by client and send response back"
     ]:
+        # print("recieved audio data", audio_data[:7])
         session_id = str(uuid.uuid4())
+        logger.warning("handle voice id", session_id)
         try:
             if not audio_data:
                 await self._send_message(
                     client_id=client_id,
                     event="request.error",
                     data={"error": "No Audio data found"},
-                    request_id=None,
+                    request_id=session_id,
                 )
                 return
             state = self.conversation_states[client_id]
@@ -264,11 +279,12 @@ class WebSocketManager:
                 client_id=client_id,
                 request_id=session_id,
                 event="request.transcribe.started",
-                data={},
+                data={"is_first": True},
             )
 
             async for chunk in generate_n_stream_transcript(audio_data):
                 if chunk.get("type") == "transcript_stream":
+                    # dev_logger.debug("Inside trans stream")
                     await self._send_message(
                         client_id=client_id,
                         request_id=session_id,
@@ -290,6 +306,7 @@ class WebSocketManager:
                             "is_complete": True,
                         },
                     )
+                    # dev_logger.debug(chunk.get("content"))
 
                 if chunk.get("type") == "error":
                     await self._send_message(
@@ -302,9 +319,10 @@ class WebSocketManager:
                     )
                     return
             state["chat_history"].append({"sender": "user", "message": transcript})
+            state["chat_history"] = state["chat_history"][-2:]
 
             await self.handle_text_message(
-                client_id, transcript, request_id=session_id, is_audio_out=True
+                client_id=client_id, message=transcript, is_audio_out=True
             )
         except Exception as e:
             logger.error(f"Error handling voice message for client {client_id}: {e}")
@@ -313,6 +331,18 @@ class WebSocketManager:
                 request_id=session_id,
                 event="response.error",
                 data={"error": f"Error handling voice message for client {client_id}"},
+            )
+
+    async def handle_mode_change(self, client_id: str, mode: str):
+        """Handle mode changes with cleanup"""
+        if client_id in self.conversation_states:
+            # Cancel any ongoing audio tasks when switching modes
+            if self.conversation_states[client_id].get("audio_session_id"):
+                self.conversation_states[client_id]["audio_session_id"] = ""
+
+            self.conversation_states[client_id]["mode"] = mode
+            await self._send_message(
+                client_id=client_id, event="response.mode.changed", data={"mode": mode}
             )
 
     def get_conversation_history(self, client_id):

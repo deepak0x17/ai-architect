@@ -21,11 +21,11 @@ os.makedirs(security_dir, exist_ok=True)
 
 def generate_architecture_diagram(
     chat_analysis_res: str,
-    user_request: str | None = None,
-    previous_architecture_id: str | None = None,
+    user_request: str | None = "",
+    previous_architecture_id: str | None = "",
 ):
 
-    raw_response = architecture_generating_agent.generate_architecture_schema(
+    raw_response = architecture_agent.generate_architecture_schema(
         chat_analysis_res,
         user_request,
         previous_architecture_id,

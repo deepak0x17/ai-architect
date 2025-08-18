@@ -109,7 +109,9 @@ const ChatMessage = ({
                   remarkPlugins={[remarkGfm]}
                   rehypePlugins={[rehypeHighlight]}
                 >
-                  {contentToShow || ""}
+                  {typeof contentToShow === "string"
+                    ? contentToShow
+                    : JSON.stringify(contentToShow)}
                 </ReactMarkdown>
               </div>
 

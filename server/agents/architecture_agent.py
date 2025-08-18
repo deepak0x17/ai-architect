@@ -225,7 +225,9 @@ Your primary task is to:
 
 def generate_architecture_schema(
     requirement_analysis,
-    user_request="Build a secure architecture based on the analysed given information.",
+    user_request: (
+        str | None
+    ) = "Build a secure architecture based on the analysed given information.",
     prev_res=None,
 ):
     response = client.responses.create(
@@ -238,7 +240,7 @@ def generate_architecture_schema(
                 "content": f"{user_request}: {requirement_analysis}",
             },
         ],
-        text={"format": architecture_schema},
+        text={"format": architecture_schema},  # type: ignore
         previous_response_id=prev_res,
     )
     return response

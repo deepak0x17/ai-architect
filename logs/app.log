@@ -1,14 +1,441 @@
-2025-08-17 22:41:42,295 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:41:42,296 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:43:52,907 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:43:52,910 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:44:52,233 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:44:52,233 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:46:38,994 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:46:38,994 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:46:53,576 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:46:53,577 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:47:30,776 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:47:30,777 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
-2025-08-17 22:48:08,995 - websocket_routes -Line: 75 - INFO - Client f169bd8f-4f4d-4090-9915-3f1cf4b085c9 disconnected
-2025-08-17 22:48:08,995 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client f169bd8f-4f4d-4090-9915-3f1cf4b085c9
+2025-08-18 12:00:03,615 - websocket_routes -Line: 88 - INFO - Client client_1755498414075_ox1nrmbn8 disconnected
+2025-08-18 12:00:03,617 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755498414075_ox1nrmbn8
+2025-08-18 12:00:27,143 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,145 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,149 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,149 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,150 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,151 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,152 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,152 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,356 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,358 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,359 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,362 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,364 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,365 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,366 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,366 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,367 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,368 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,369 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,369 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,370 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,371 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,560 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,561 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,564 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,570 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,571 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,572 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,573 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,574 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,575 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,576 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,577 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,578 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,579 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,579 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,580 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,771 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,772 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,776 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,777 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,778 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,779 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,781 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,822 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,826 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,988 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,989 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,990 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,991 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,993 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,993 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:27,994 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:28,035 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,447 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,448 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,480 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,484 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,486 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,488 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,601 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,612 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,613 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,615 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,616 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,617 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,640 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,652 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,653 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,662 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,663 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,664 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,664 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,831 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,837 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,839 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,840 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,844 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,845 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,846 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,847 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,847 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,902 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,945 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:29,995 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,002 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,004 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,005 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,006 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,011 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,013 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,016 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,017 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,018 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,019 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,019 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,020 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,020 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,069 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,076 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,080 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,081 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,082 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,082 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,113 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,114 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,115 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,116 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,128 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,129 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,144 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,145 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,148 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,149 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,151 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,152 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,153 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,154 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,236 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,238 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,240 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,269 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,287 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,295 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,296 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,297 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,298 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,298 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,299 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,356 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,364 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,365 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,376 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,378 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,379 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,412 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,426 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,434 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,436 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,438 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,440 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,455 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,457 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,460 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,461 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,462 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,462 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,466 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,469 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,470 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,471 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,485 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,486 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,594 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,608 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,609 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,610 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,610 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,619 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,620 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,627 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,628 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,629 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,663 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,668 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,669 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,671 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,672 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,673 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,674 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,676 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,679 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,680 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,681 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,695 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,697 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,698 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,699 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,699 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,700 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,700 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,754 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,761 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,762 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,762 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,763 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,763 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,764 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,764 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,765 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,782 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,791 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,793 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,794 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,795 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,810 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,811 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,812 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,812 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,819 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,820 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,821 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,822 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,914 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,921 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,923 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,926 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,928 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,929 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,953 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,954 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,955 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,956 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,980 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,984 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,985 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,986 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:30,986 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,014 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,019 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,020 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,021 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,022 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,056 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,058 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,060 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,061 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,061 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,062 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,062 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,115 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,147 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,152 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,153 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,154 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,155 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,156 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,157 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,158 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,160 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,161 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,162 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,163 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,163 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,164 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,165 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,166 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,166 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,167 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,167 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,168 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,169 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,169 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,169 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,170 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,171 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,172 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,173 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,175 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,178 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,181 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,182 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,183 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,184 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,239 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,241 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,244 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,246 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,246 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,280 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,360 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,377 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,378 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,431 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,432 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,433 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,434 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,435 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,443 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,444 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,452 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,453 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,460 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,461 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,462 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,463 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,464 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,464 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,490 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,530 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,546 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,552 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,558 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,560 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,561 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,562 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,563 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,564 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,564 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,597 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,608 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,610 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,614 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,616 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,620 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,621 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,621 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,622 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,623 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,623 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,624 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,625 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,626 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,628 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,629 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,629 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,630 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,630 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,631 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,632 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,632 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,633 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,634 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,634 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,635 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,635 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,636 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,637 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,637 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,638 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,648 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,649 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,650 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,650 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,651 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,651 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,652 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,652 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,653 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,654 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,660 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,664 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,665 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,666 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,666 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,667 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:00:31,668 - websocket_controller -Line: 85 - ERROR - Error sending message to client_1755498604347_4d7qj1sp4: Object of type bytes is not JSON serializable
+2025-08-18 12:06:29,834 - websocket_routes -Line: 88 - INFO - Client client_1755498604347_4d7qj1sp4 disconnected
+2025-08-18 12:06:29,834 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755498604347_4d7qj1sp4
+2025-08-18 12:08:00,149 - websocket_routes -Line: 88 - INFO - Client client_1755498604347_4d7qj1sp4 disconnected
+2025-08-18 12:08:00,149 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755498604347_4d7qj1sp4
+2025-08-18 12:08:34,660 - websocket_routes -Line: 88 - INFO - Client client_1755499080899_qozie4nsu disconnected
+2025-08-18 12:08:34,660 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499080899_qozie4nsu
+2025-08-18 12:12:20,072 - websocket_routes -Line: 88 - INFO - Client client_1755499122148_u3bvlwbf9 disconnected
+2025-08-18 12:12:20,072 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499122148_u3bvlwbf9
+2025-08-18 12:18:08,400 - websocket_routes -Line: 88 - INFO - Client client_1755499341108_4wn73gy2w disconnected
+2025-08-18 12:18:08,400 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499341108_4wn73gy2w
+2025-08-18 12:21:02,772 - websocket_routes -Line: 88 - INFO - Client client_1755499341108_4wn73gy2w disconnected
+2025-08-18 12:21:02,772 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499341108_4wn73gy2w
+2025-08-18 12:21:10,376 - websocket_routes -Line: 88 - INFO - Client client_1755499341108_4wn73gy2w disconnected
+2025-08-18 12:21:10,377 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499341108_4wn73gy2w
+2025-08-18 12:21:42,839 - websocket_routes -Line: 88 - INFO - Client client_1755499341108_4wn73gy2w disconnected
+2025-08-18 12:21:42,839 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499341108_4wn73gy2w
+2025-08-18 12:21:48,461 - websocket_routes -Line: 88 - INFO - Client client_1755499341108_4wn73gy2w disconnected
+2025-08-18 12:21:48,461 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499341108_4wn73gy2w
+2025-08-18 12:24:17,551 - websocket_routes -Line: 88 - INFO - Client client_1755499908522_thbnu2031 disconnected
+2025-08-18 12:24:17,551 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499908522_thbnu2031
+2025-08-18 12:27:10,545 - websocket_routes -Line: 88 - INFO - Client client_1755499908522_thbnu2031 disconnected
+2025-08-18 12:27:10,546 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499908522_thbnu2031
+2025-08-18 12:29:21,927 - websocket_routes -Line: 88 - INFO - Client client_1755499908522_thbnu2031 disconnected
+2025-08-18 12:29:21,928 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499908522_thbnu2031
+2025-08-18 12:29:21,928 - websocket_routes -Line: 88 - INFO - Client client_1755499908522_thbnu2031 disconnected
+2025-08-18 12:29:21,928 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499908522_thbnu2031
+2025-08-18 12:29:27,733 - websocket_routes -Line: 88 - INFO - Client client_1755499908522_thbnu2031 disconnected
+2025-08-18 12:29:27,734 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755499908522_thbnu2031
+2025-08-18 12:33:32,122 - websocket_routes -Line: 88 - INFO - Client client_1755500368603_vgq05gu20 disconnected
+2025-08-18 12:33:32,123 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755500368603_vgq05gu20
+2025-08-18 12:35:31,321 - websocket_routes -Line: 88 - INFO - Client client_1755500613050_ovqbcjt9i disconnected
+2025-08-18 12:35:31,321 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755500613050_ovqbcjt9i
+2025-08-18 12:45:37,242 - websocket_routes -Line: 88 - INFO - Client client_1755500732250_9f578m1ig disconnected
+2025-08-18 12:45:37,242 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755500732250_9f578m1ig
+2025-08-18 12:46:07,071 - websocket_routes -Line: 88 - INFO - Client client_1755500732250_9f578m1ig disconnected
+2025-08-18 12:46:07,072 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755500732250_9f578m1ig
+2025-08-18 12:47:12,274 - websocket_routes -Line: 88 - INFO - Client client_1755501368121_76gbxk3ee disconnected
+2025-08-18 12:47:12,275 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755501368121_76gbxk3ee
+2025-08-18 14:00:06,501 - websocket_routes -Line: 88 - INFO - Client client_1755501368121_76gbxk3ee disconnected
+2025-08-18 14:00:06,503 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755501368121_76gbxk3ee
+2025-08-18 14:00:21,611 - websocket_routes -Line: 88 - INFO - Client client_1755505821288_at4gvufks disconnected
+2025-08-18 14:00:21,611 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755505821288_at4gvufks
+2025-08-18 14:01:50,170 - websocket_routes -Line: 88 - INFO - Client client_1755505821288_at4gvufks disconnected
+2025-08-18 14:01:50,171 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755505821288_at4gvufks
+2025-08-18 14:03:43,516 - websocket_routes -Line: 88 - INFO - Client client_1755505911044_24xa6iegs disconnected
+2025-08-18 14:03:43,517 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755505911044_24xa6iegs
+2025-08-18 14:10:49,021 - websocket_routes -Line: 88 - INFO - Client client_1755506024396_s9zlp391i disconnected
+2025-08-18 14:10:49,022 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755506024396_s9zlp391i
+2025-08-18 14:17:09,460 - websocket_routes -Line: 88 - INFO - Client client_1755506450199_o0zo9y6wz disconnected
+2025-08-18 14:17:09,466 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755506450199_o0zo9y6wz
+2025-08-18 14:27:03,272 - websocket_routes -Line: 88 - INFO - Client client_1755506830940_ohlkcldb3 disconnected
+2025-08-18 14:27:03,272 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755506830940_ohlkcldb3
+2025-08-18 14:41:49,842 - websocket_routes -Line: 88 - INFO - Client client_1755507424186_wjjmkd5rw disconnected
+2025-08-18 14:41:49,843 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755507424186_wjjmkd5rw
+2025-08-18 14:43:30,157 - websocket_routes -Line: 88 - INFO - Client client_1755508310939_g89imtvox disconnected
+2025-08-18 14:43:30,158 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755508310939_g89imtvox
+2025-08-18 14:58:07,206 - websocket_routes -Line: 88 - INFO - Client client_1755508411163_m5tauhe4f disconnected
+2025-08-18 14:58:07,207 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755508411163_m5tauhe4f
+2025-08-18 15:04:11,895 - websocket_routes -Line: 88 - INFO - Client client_1755509288210_zhivaridd disconnected
+2025-08-18 15:04:11,896 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755509288210_zhivaridd
+2025-08-18 15:05:13,961 - websocket_routes -Line: 88 - INFO - Client client_1755509652984_iwaakwfhm disconnected
+2025-08-18 15:05:13,961 - websocket_controller -Line: 57 - INFO - Connection deisconnected for client client_1755509652984_iwaakwfhm
+2025-08-18 15:09:13,411 - websocket_routes -Line: 88 - INFO - Client client_1755509652984_iwaakwfhm disconnected
+2025-08-18 15:09:13,416 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755509652984_iwaakwfhm
+2025-08-18 15:12:58,390 - websocket_routes -Line: 88 - INFO - Client client_1755509954493_y4levlray disconnected
+2025-08-18 15:12:58,391 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755509954493_y4levlray
+2025-08-18 15:13:28,241 - websocket_routes -Line: 88 - INFO - Client client_1755509954493_y4levlray disconnected
+2025-08-18 15:13:28,242 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755509954493_y4levlray
+2025-08-18 15:13:35,264 - websocket_routes -Line: 88 - INFO - Client client_1755509954493_y4levlray disconnected
+2025-08-18 15:13:35,265 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755509954493_y4levlray
+2025-08-18 15:17:07,724 - websocket_routes -Line: 88 - INFO - Client client_1755510216147_g6uvztohw disconnected
+2025-08-18 15:17:07,725 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755510216147_g6uvztohw
+2025-08-18 15:17:16,695 - websocket_routes -Line: 88 - INFO - Client client_1755510216147_g6uvztohw disconnected
+2025-08-18 15:17:16,695 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755510216147_g6uvztohw
+2025-08-18 15:20:59,660 - websocket_routes -Line: 88 - INFO - Client client_1755510216147_g6uvztohw disconnected
+2025-08-18 15:20:59,662 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755510216147_g6uvztohw
+2025-08-18 15:27:17,790 - websocket_routes -Line: 88 - INFO - Client client_1755510660720_985juy1sg disconnected
+2025-08-18 15:27:17,790 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755510660720_985juy1sg
+2025-08-18 15:28:39,996 - websocket_routes -Line: 88 - INFO - Client client_1755510660720_985juy1sg disconnected
+2025-08-18 15:28:39,998 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755510660720_985juy1sg
+2025-08-18 15:39:25,639 - websocket_routes -Line: 88 - INFO - Client client_1755511121033_dusce8bt7 disconnected
+2025-08-18 15:39:25,641 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755511121033_dusce8bt7
+2025-08-18 15:44:10,091 - websocket_routes -Line: 88 - INFO - Client client_1755511766653_icg0h5ry6 disconnected
+2025-08-18 15:44:10,093 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755511766653_icg0h5ry6
+2025-08-18 16:00:52,925 - websocket_routes -Line: 88 - INFO - Client client_1755512050954_5o50u4mrq disconnected
+2025-08-18 16:00:52,925 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755512050954_5o50u4mrq
+2025-08-18 16:03:31,030 - websocket_routes -Line: 88 - INFO - Client client_1755513053943_6aupxnuo2 disconnected
+2025-08-18 16:03:31,031 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755513053943_6aupxnuo2
+2025-08-18 16:12:09,020 - websocket_routes -Line: 88 - INFO - Client client_1755513212021_w1hka4oil disconnected
+2025-08-18 16:12:09,022 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755513212021_w1hka4oil
+2025-08-18 16:14:40,363 - websocket_routes -Line: 88 - INFO - Client client_1755513730033_sp0clai37 disconnected
+2025-08-18 16:14:40,364 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755513730033_sp0clai37

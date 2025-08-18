@@ -10,7 +10,7 @@ import json, uuid
 from typing import Annotated
 
 from controllers.websocket_controller import ws_manager
-from utils.log import logger
+from utils.log import logger, dev_logger
 
 router = APIRouter()
 
@@ -32,16 +32,16 @@ async def websocket_endpoint(
     try:
         while True:
             request_data = await websocket.receive_text()
-            print(request_data)
+            # print(request_data)
             if isinstance(request_data, str):
                 request_data = json.loads(request_data)
 
             message_event = request_data.get("event")
             message_data = request_data.get("data", {})
-            print(f"recieved message: {message_data}")
+            # print(f"recieved message: {message_data}")
 
             if message_event == "request.text":
-                print(f"📝 Text request from client {client_id}: {message_data}")
+                # print(f"📝 Text request from client {client_id}: {message_data}")
                 user_message = message_data.get("message", "")
                 print(user_message)
                 await ws_manager.handle_text_message(
@@ -49,7 +49,9 @@ async def websocket_endpoint(
                 )
 
             elif message_event == "request.voice":
-                print(f"🎤 Voice request from client {client_id}: {message_data}")
+                print(f"🎤 Voice request from client {client_id}")
+                print("Recieved_data")
+                dev_logger.info(str(request_data))
                 audio_data = message_data.get("audio_data", "")
                 if not audio_data:
                     logger.error("No audio data provided")
@@ -60,17 +62,28 @@ async def websocket_endpoint(
             elif message_event == "request.ping":
                 print(f"Received ping from client {client_id}")
                 await websocket.send_json({"event": "pong"})
+            elif message_event == "request.mode_change":
+                # Handle mode switching
+                mode = message_data.get("mode", "text")
+                await ws_manager.handle_mode_change(client_id, mode)
 
             else:
                 print(
                     f"❗ Unknown request type from client {client_id}: {message_event}"
                 )
-                await websocket.send_json(
-                    {
-                        "event": "error",
-                        "error": f"Unknown reuest type recieved: {message_event}",
-                    }
-                )
+                try:
+                    await websocket.send_json(
+                        {
+                            "event": "error",
+                            "error": f"Unknown reuest type recieved: {message_event}",
+                        }
+                    )
+                except Exception as e:
+                    logger.error(f"WebSocket error for client {client_id}: {str(e)}")
+                    dev_logger.error(
+                        f"WebSocket error for client {client_id}: {str(e)}"
+                    )
+
     except WebSocketDisconnect:
         logger.info(f"Client {client_id} disconnected")
     except Exception as e:

@@ -75,8 +75,13 @@ const ChatPage = () => {
   const handleTextStream = useCallback(
     (data) => {
       const content = data.data.content || "No";
-      if (!streamingIdRef.current) {
-        streamingIdRef.current = data.request_id || `stream_${Date.now()}`;
+      if (
+        !streamingIdRef.current ||
+        currentStreamingId === userStreamingIdRef.current ||
+        userStreamingIdRef.current === botStreamingIdRef.current
+      ) {
+        streamingIdRef.current = `bot_${data.request_id}`;
+
         setCurrentStreamingId(streamingIdRef.current);
         dispatch(
           addMessage({
@@ -100,7 +105,7 @@ const ChatPage = () => {
         );
       }
     },
-    [dispatch]
+    [dispatch, currentStreamingId]
   );
 
   const handleTextComplete = useCallback(
@@ -158,8 +163,9 @@ const ChatPage = () => {
         dispatch(
           addMessage({
             sender: "user",
-            message: { response: transcriptChunk },
+            message: transcriptChunk,
             isStreaming: true,
+            transcript: transcriptChunk,
             streamingId: userStreamingIdRef.current,
             timestamp: Date.now(),
           })
@@ -182,7 +188,7 @@ const ChatPage = () => {
 
   const handleTranscriptComplete = useCallback(
     (data) => {
-      const finalTranscript = data.text || "";
+      const finalTranscript = data.data.content || "";
       if (!userStreamingIdRef.current) return;
       dispatch(
         addMessage({
@@ -196,21 +202,25 @@ const ChatPage = () => {
       dispatch(
         updateStreamingMessage({
           streamingId: userStreamingIdRef.current,
-          finalMessage: finalTranscript,
+          // finalMessage: finalTranscript,
           isComplete: true,
         })
       );
       userStreamingIdRef.current = null;
       setCurrentStreamingId(null);
+      if (!audioSessionRef.current) {
+        botStreamingIdRef.current = null;
+      }
     },
     [dispatch]
   );
 
   const handleVoiceTextStream = useCallback(
     (data) => {
-      const content = data.content || "";
+      const content = data.data.content || "";
+      const request_id = data.request_id;
       if (!botStreamingIdRef.current) {
-        botStreamingIdRef.current = `voice_${Date.now()}`;
+        botStreamingIdRef.current = `bot_${request_id}`;
         setCurrentStreamingId(botStreamingIdRef.current);
         audioChunksRef.current = [];
 
@@ -242,8 +252,10 @@ const ChatPage = () => {
   // Audio chunk streaming handler
   const handleVoiceAudioChunk = useCallback(
     (data) => {
-      const { audio_data, chunk_index, session_id } = data;
-      const isFirst = data.is_first ?? data.is_first_chunk ?? false;
+      const session_id = `bot_${data.request_id}`;
+      const audio_data = data.data.content;
+      const chunk_index = data.data.chunk_id;
+      const isFirst = data.is_first ?? chunk_index === 1;
 
       if (!audio_data || !session_id) {
         console.warn("audio chunk missing data", data);
@@ -285,7 +297,8 @@ const ChatPage = () => {
 
   const handleVoiceAudioStreamComplete = useCallback(
     (data) => {
-      const { session_id, audio_chunks = [] } = data;
+      const session_id = `bot_${data.request_id}`;
+      const audio_chunks = data.data.content || [];
       if (!session_id) return;
 
       try {
@@ -302,6 +315,7 @@ const ChatPage = () => {
         const idx = messages.findIndex(
           (m) => m.streamingId === botStreamingIdRef.current
         );
+
         if (idx !== -1) {
           dispatch(
             addAudioChunks({
@@ -309,6 +323,8 @@ const ChatPage = () => {
               audioChunks: audioChunksRef.current.slice(),
             })
           );
+        } else {
+          console.log("index NOT found ::::::::::::::::::");
         }
       }
     },
@@ -317,7 +333,7 @@ const ChatPage = () => {
 
   const handleVoiceComplete = useCallback(
     (data) => {
-      const { full_response, requirements_complete } = data || {};
+      const requirements_complete = data.data.is_requirements_gathered;
 
       if (audioChunksRef.current.length > 0) {
         try {
@@ -331,7 +347,6 @@ const ChatPage = () => {
         dispatch(
           addMessage({
             sender: "bot",
-            message: { response: full_response || "" },
             audioChunks: audioChunksRef.current.slice(),
             isStreaming: false,
             streamingId: botStreamingIdRef.current,
@@ -343,20 +358,18 @@ const ChatPage = () => {
           updateStreamingMessage({
             streamingId: botStreamingIdRef.current,
             isComplete: true,
-            finalMessage: full_response || "",
             audioChunks: audioChunksRef.current.slice(),
           })
         );
       } else {
-        dispatch(
-          addMessage({
-            sender: "bot",
-            message: { response: full_response || "" },
-            audioChunks: audioChunksRef.current.slice(),
-            isStreaming: false,
-            timestamp: Date.now(),
-          })
-        );
+        console.error("NO BOT STREAMING ID::::::::::::::::::::::::");
+        // dispatch(
+        //   addMessage({
+        //     sender: "bot",
+        //     audioChunks: audioChunksRef.current.slice(),
+        //     isStreaming: false,
+        //   })
+        // );
       }
 
       if (requirements_complete) dispatch(setRequirementsComplete(true));
@@ -413,9 +426,9 @@ const ChatPage = () => {
         case "response.transcript.complete":
           handleTranscriptComplete(data);
           break;
-        case "voice_text_stream":
-          handleVoiceTextStream(data);
-          break;
+        // case "voice_text_stream":
+        //   handleVoiceTextStream(data);
+        //   break;
         case "response.audio.chunk":
           handleVoiceAudioChunk(data);
           break;

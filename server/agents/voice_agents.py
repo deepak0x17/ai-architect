@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from typing import AsyncGenerator, Dict, Any
 from datetime import datetime
 import tempfile
+from utils.log import dev_logger
 
 load_dotenv()
 
@@ -28,6 +29,7 @@ def detect_suffix(b: bytes) -> str:
 async def generate_n_stream_transcript(
     audio_bytes: bytes,
 ) -> AsyncGenerator[Dict[str, Any], None]:
+    dev_logger.info(audio_bytes)
     try:
         suffix = detect_suffix(audio_bytes)
         final_transcript = ""
@@ -46,15 +48,22 @@ async def generate_n_stream_transcript(
                 chunk_id: int = 1
 
                 async for event in transcript_stream:
-                    if event == "transcript.text.delta":
+                    dev_logger.debug(event)
+                    if event.type == "transcript.text.delta":
+                        dev_logger.info(f"event delta = {event.delta}")  # type:ignore
                         yield {
                             "type": "transcript_stream",
                             "content": event.delta,  # type:ignore
                             "chunk_id": chunk_id,
                         }
-                    if event == "transcript.text.done":
-                        final_transcript = event.done  # type:ignore
+
+                    if event.type == "transcript.text.done":
+                        dev_logger.info(
+                            f"completed transcript {event.text}"  # type:ignore
+                        )  # type:ignore
+                        final_transcript = event.text  # type:ignore
                     chunk_id += 1
+
         except Exception as e:
             yield {"type": "error", "error": str(e)}
 
