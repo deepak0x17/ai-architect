@@ -8,24 +8,27 @@ import {
   setRequirementsComplete,
   setProcessingState,
   updateStreamingTranscript,
-  addAudioChunks,
   clearStreamingContent,
-  clearExistingAudioChunks,
 } from "../slices/chatHistorySlice";
 import { setInput } from "../slices/chatInputSlice";
 
-import ChatInput from "../components/chat/ChatInput";
-import VoiceRecorder from "../components/chat/VoiceRecorder";
 import ChatMessage from "../components/chat/ChatMessage";
-import ModeToggle from "../components/chat/ModeToggle";
 import { Card } from "../components/ui/Card";
-import { Badge } from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import { LoadingSpinner } from "../components/ui/LoadingSpinner";
 
 import { useGlobalWebSocket } from "../contexts/WebSocketContext";
 import useAudio from "../hooks/useAudio";
-import { Square, Wifi, WifiOff, CheckCircle } from "lucide-react";
+import {
+  Square,
+  CheckCircle,
+  Send,
+  Loader,
+  MessageSquare,
+  Mic,
+  AlertCircle,
+  MicVocal,
+} from "lucide-react";
 
 const ChatPage = () => {
   const dispatch = useDispatch();
@@ -43,6 +46,7 @@ const ChatPage = () => {
   const audioChunksRef = useRef([]);
   const audioSessionRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const textareaRef = useRef(null);
 
   const { isConnected, sendMessage, addMessageListener, clientId } =
     useGlobalWebSocket();
@@ -52,13 +56,13 @@ const ChatPage = () => {
     isRecording,
     isPlaying,
     isStreamingAudio,
+    audioLevel,
+    error: audioError,
     startRecording,
     stopRecording,
     playAudio,
     stopAudio,
-    startStreamingAudio,
-    addAudioChunk,
-    completeStreamingAudio,
+    playAudioSentence,
   } = useAudio();
 
   // Update local playing state when hook state changes
@@ -70,6 +74,24 @@ const ChatPage = () => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamingMessages]);
+
+  // Mode configuration
+  const modes = [
+    {
+      id: "text",
+      label: "Text",
+      icon: MessageSquare,
+      description: "Type your messages",
+      color: "text-accent",
+    },
+    {
+      id: "voice",
+      label: "Voice",
+      icon: MicVocal,
+      description: "Speak your messages",
+      color: "text-red-500",
+    },
+  ];
 
   // --- Text streaming handlers ---
   const streamingIdRef = useRef(null);
@@ -112,9 +134,13 @@ const ChatPage = () => {
 
   const handleTextComplete = useCallback(
     (data) => {
-      if (!botStreamingIdRef.current && data.request_id) {
-        botStreamingIdRef.current = data.request_id;
-      } else if (!data.data.request_id) {
+      console.log("Inside handle text complete");
+      if (!botStreamingIdRef.current) {
+        console.log("No idref");
+      } else if (data.request_id) {
+        console.log("Found id in data");
+        botStreamingIdRef.current = `bot_${data.request_id}`;
+      } else if (!data.request_id) {
         console.log("No streaming ID anywhere");
         return;
       }
@@ -140,9 +166,6 @@ const ChatPage = () => {
         dispatch(setRequirementsComplete(true));
       dispatch(
         clearStreamingContent({ streamingId: botStreamingIdRef.current })
-      );
-      dispatch(
-        clearExistingAudioChunks({ messageIndex: botStreamingIdRef.current })
       );
       botStreamingIdRef.current = null;
       setCurrentStreamingId(null);
@@ -259,114 +282,62 @@ const ChatPage = () => {
     [dispatch]
   );
 
-  // Audio chunk streaming handler
-  const handleVoiceAudioChunk = useCallback(
+  const handleVoiceAudioSentence = useCallback(
     (data) => {
       const session_id = `bot_${data.request_id}`;
       const audio_data = data.data.content;
-      const chunk_index = data.data.chunk_id;
-      const isFirst = data.is_first ?? chunk_index === 1;
+      console.log("Inside the sentence handler", {
+        session: session_id,
+        data: audio_data,
+      });
 
       if (!audio_data || !session_id) {
-        console.warn("audio chunk missing data", data);
+        console.warn("audio sentence missing data", data);
         return;
       }
 
-      if (isFirst) {
-        try {
-          startStreamingAudio(session_id);
-        } catch (e) {
-          console.warn("startStreamingAudio error", e);
-        }
-      }
-
-      audioChunksRef.current.push(audio_data);
-
       try {
-        addAudioChunk(audio_data, chunk_index, session_id, !!isFirst);
+        playAudioSentence(audio_data);
       } catch (err) {
-        console.error("addAudioChunk failed:", err);
-      }
-
-      if (botStreamingIdRef.current) {
-        const idx = messages.findIndex(
-          (m) => m.streamingId === botStreamingIdRef.current
-        );
-        if (idx !== -1) {
-          dispatch(
-            addAudioChunks({
-              messageIndex: idx,
-              audioChunks: audioChunksRef.current.slice(),
-            })
-          );
-        }
+        console.error("playAudio failed:", err);
       }
     },
-    [addAudioChunk, startStreamingAudio, dispatch, messages]
-  );
-
-  const handleVoiceAudioStreamComplete = useCallback(
-    (data) => {
-      const session_id = `bot_${data.request_id}`;
-      if (!botStreamingIdRef.current) {
-        botStreamingIdRef.current = session_id;
-      }
-      const audio_chunks = data.data.content || [];
-      if (!session_id) return;
-
-      try {
-        completeStreamingAudio(session_id, audio_chunks || []);
-      } catch (err) {
-        console.warn("completeStreamingAudio error", err);
-      }
-
-      if (audio_chunks && audio_chunks.length > 0) {
-        audioChunksRef.current = audio_chunks.slice();
-      }
-
-      if (botStreamingIdRef.current) {
-        const idx = messages.findIndex(
-          (m) => m.streamingId === botStreamingIdRef.current
-        );
-
-        if (idx !== -1) {
-          dispatch(
-            addAudioChunks({
-              messageIndex: idx,
-              audioChunks: audioChunksRef.current.slice(),
-            })
-          );
-        } else {
-          console.log("index NOT found ::::::::::::::::::");
-        }
-      }
-    },
-    [completeStreamingAudio, dispatch, messages]
+    [playAudioSentence]
   );
 
   const handleVoiceComplete = useCallback(
     (data) => {
       const requirements_complete = data.data.is_requirements_gathered;
 
-      if (audioChunksRef.current.length > 0) {
-        try {
-          playAudio(audioChunksRef.current);
-        } catch (err) {
-          console.warn("playAudio error:", err);
-        }
+      if (botStreamingIdRef.current) {
+        dispatch(
+          addMessage({
+            sender: "bot",
+            message: { response: data.data.content || "" },
+            isStreaming: false,
+            streamingId: botStreamingIdRef.current,
+            timestamp: Date.now(),
+          })
+        );
+
+        dispatch(
+          updateStreamingMessage({
+            streamingId: botStreamingIdRef.current,
+            isComplete: true,
+          })
+        );
       }
 
       if (requirements_complete) dispatch(setRequirementsComplete(true));
-      // dispatch(
-      //   clearStreamingContent({ streamingId: botStreamingIdRef.current })
-      // );
+      dispatch(
+        clearStreamingContent({ streamingId: botStreamingIdRef.current })
+      );
+
       botStreamingIdRef.current = null;
-      audioChunksRef.current = [];
-      audioSessionRef.current = null;
       setCurrentStreamingId(null);
       dispatch(setProcessingState(false));
     },
-    [dispatch, playAudio]
+    [dispatch]
   );
 
   const handleError = useCallback(
@@ -412,16 +383,11 @@ const ChatPage = () => {
         case "response.transcript.complete":
           handleTranscriptComplete(data);
           break;
-        // case "voice_text_stream":
-        //   handleVoiceTextStream(data);
-        //   break;
-        case "response.audio.chunk":
-          handleVoiceAudioChunk(data);
+        case "response.audio.sentence":
+          console.log("response.audio.sentence event received");
+          handleVoiceAudioSentence(data);
           break;
-        case "response.audio.chunk.complete":
-          handleVoiceAudioStreamComplete(data);
-          break;
-        case "request.audio.complete":
+        case "response.audio.complete":
           handleVoiceComplete(data);
           break;
         case "error":
@@ -442,13 +408,21 @@ const ChatPage = () => {
     handleTranscriptStream,
     handleTranscriptComplete,
     handleVoiceTextStream,
-    handleVoiceAudioChunk,
-    handleVoiceAudioStreamComplete,
     handleVoiceComplete,
     handleError,
+    handleVoiceAudioSentence,
   ]);
 
-  // UI handlers
+  // Input handlers
+  const handleInputChange = (e) => {
+    dispatch(setInput(e.target.value));
+
+    // Auto-resize textarea
+    const textarea = e.target;
+    textarea.style.height = "auto";
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
+  };
+
   const handleTextSend = useCallback(
     (e) => {
       e.preventDefault();
@@ -474,20 +448,48 @@ const ChatPage = () => {
     [chatInput, isConnected, dispatch, sendMessage]
   );
 
-  const handleVoiceSend = useCallback(
-    async (audioData) => {
-      if (!audioData || !isConnected) {
-        console.log("No audio data or not connected");
-        return;
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && !e.shiftKey && mode === "text") {
+      e.preventDefault();
+      handleTextSend(e);
+    }
+  };
+
+  const handleToggleRecording = useCallback(async () => {
+    if (!isConnected || isProcessing || mode !== "voice") {
+      return;
+    }
+
+    if (isRecording) {
+      try {
+        const audioData = await stopRecording();
+        if (audioData) {
+          dispatch(setProcessingState(true));
+          sendMessage({
+            type: "voice_message",
+            audio_data: audioData,
+          });
+        }
+      } catch (error) {
+        console.error("Error in stopRecording:", error);
       }
-      dispatch(setProcessingState(true));
-      sendMessage({
-        type: "voice_message",
-        audio_data: audioData,
-      });
-    },
-    [isConnected, dispatch, sendMessage]
-  );
+    } else {
+      try {
+        await startRecording();
+      } catch (error) {
+        console.error("Error in startRecording:", error);
+      }
+    }
+  }, [
+    isConnected,
+    isProcessing,
+    mode,
+    isRecording,
+    stopRecording,
+    startRecording,
+    dispatch,
+    sendMessage,
+  ]);
 
   const handleModeChange = useCallback(
     (newMode) => {
@@ -504,7 +506,10 @@ const ChatPage = () => {
 
   const handlePlayAudio = useCallback(
     (chunks) => {
-      if (!chunks || chunks.length === 0) return;
+      if (!chunks || chunks.length === 0) {
+        console.warn("No audio chunks to play");
+        return;
+      }
       playAudio(chunks);
     },
     [playAudio]
@@ -519,7 +524,27 @@ const ChatPage = () => {
     stopAudio();
   }, [stopAudio]);
 
+  // Reset textarea height when input is cleared
+  useEffect(() => {
+    if (!chatInput && textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
+  }, [chatInput]);
+
+  // Audio level visualization
+  const getAudioLevelColor = () => {
+    if (audioLevel < 20) return "bg-accent";
+    if (audioLevel < 60) return "bg-yellow-400";
+    return "bg-red-400";
+  };
+
   // Show requirements complete notification
+  useEffect(() => {
+    if (!isProcessing) {
+      setIsPlayingAudio(false);
+    }
+  }, [isProcessing]);
+
   useEffect(() => {
     if (requirementsComplete) {
       toast.success("Ready to Generate Architecture!", {
@@ -531,34 +556,10 @@ const ChatPage = () => {
     }
   }, [requirementsComplete]);
 
+  const buttonDisabled = !isConnected || isProcessing;
+
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br from-background via-surface/30 to-background">
-      {/* Connection Status Bar */}
-      {!isConnected && (
-        <div className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-4 py-3 shadow-lg animate-slide-up">
-          <div className="flex items-center justify-center space-x-3 max-w-7xl mx-auto">
-            <WifiOff className="w-5 h-5 animate-pulse" />
-            <span className="font-medium">Connecting to server...</span>
-            <LoadingSpinner
-              size="sm"
-              className="border-white border-t-transparent"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Connected Status */}
-      {isConnected && (
-        <div className="bg-gradient-to-r from-accent to-secondary text-white px-4 py-2 shadow-sm">
-          <div className="flex items-center justify-center space-x-2 max-w-7xl mx-auto">
-            <Wifi className="w-4 h-4" />
-            <span className="text-sm font-medium">
-              Connected • Client: {clientId?.slice(0, 8)}
-            </span>
-          </div>
-        </div>
-      )}
-
+    <div className="flex flex-col h-screen bg-gradient-to-br from-background via-surface/30 to-background">
       {/* Global Audio Control */}
       {isPlayingAudio && (
         <div className="bg-surface border-b border-border px-4 py-3 shadow-sm">
@@ -594,8 +595,8 @@ const ChatPage = () => {
         </div>
       )}
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto">
+      {/* Messages Area - Scrollable */}
+      <div className="flex-1 overflow-y-auto min-h-0">
         <div className="max-w-5xl mx-auto px-4 py-6 space-y-2">
           {/* Welcome Message */}
           {messages.length <= 1 && (
@@ -611,13 +612,6 @@ const ChatPage = () => {
                   I'm here to help you design secure, scalable architectures.
                   Start by describing your requirements using text or voice.
                 </p>
-                <div className="flex justify-center">
-                  <ModeToggle
-                    mode={mode}
-                    onModeChange={handleModeChange}
-                    disabled={!isConnected || isProcessing}
-                  />
-                </div>
               </div>
             </div>
           )}
@@ -630,8 +624,7 @@ const ChatPage = () => {
                 : null;
 
             const streamingContent = streamingData?.content || "";
-            const isCurrentlyStreaming =
-              msg.isStreaming && streamingData && !streamingData.isComplete;
+            const isCurrentlyStreaming = msg.isStreaming;
 
             return (
               <ChatMessage
@@ -654,7 +647,7 @@ const ChatPage = () => {
           {/* Processing Indicator */}
           {isProcessing && !currentStreamingId && (
             <div className="flex justify-start animate-fade-in">
-              <div className="flex items-start space-x-3">
+              <div className="flex space-x-3">
                 <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center shadow-md">
                   <LoadingSpinner
                     size="sm"
@@ -682,64 +675,212 @@ const ChatPage = () => {
         </div>
       </div>
 
-      {/* Input Area */}
-      <div className="border-t border-border bg-background/80 backdrop-blur-sm">
+      {/* Fixed Input Area - Never scrolls */}
+      <div className="bg-background/80 backdrop-blur-sm sticky bottom-0 z-10">
         <div className="max-w-5xl mx-auto p-4">
-          <div className="flex flex-col lg:flex-row items-end gap-4">
-            {/* Input Component */}
-            <div className="flex-1 w-full">
-              {mode === "text" ? (
-                <ChatInput
-                  onSend={handleTextSend}
-                  disabled={!isConnected}
-                  isProcessing={isProcessing}
-                />
-              ) : (
-                <div>
-                  <h1>
-                    {isConnected.toString()} | {isProcessing.toString()}
-                  </h1>
-                  <VoiceRecorder
-                    onSendVoice={handleVoiceSend}
-                    isProcessing={isProcessing}
-                    disabled={!isConnected}
-                  />
-                </div>
-              )}
-            </div>
+          {/* Unified Input Container */}
+          <Card className="p-4 shadow-lg hover:shadow-xl transition-all duration-300 border-border/50 backdrop-blur-sm">
+            <div className="flex items-start gap-4">
+              {/* Mode Toggle - Vertical */}
+              <div className="flex space-x-2 flex-shrink-0">
+                {modes.map((modeOption) => {
+                  const Icon = modeOption.icon;
+                  const isActive = mode === modeOption.id;
 
-            {/* Mode Toggle */}
-            <div className="flex-shrink-0">
-              <ModeToggle
-                mode={mode}
-                onModeChange={handleModeChange}
-                disabled={!isConnected || isProcessing}
-              />
-            </div>
-          </div>
+                  return (
+                    <button
+                      key={modeOption.id}
+                      onClick={() => handleModeChange(modeOption.id)}
+                      disabled={buttonDisabled}
+                      className={`
+                        flex items-center justify-center w-12 h-12 rounded-xl font-medium
+                        transition-all duration-300 ease-in-out group relative
+                        ${
+                          isActive
+                            ? `bg-gradient-to-r from-primary to-secondary text-white shadow-lg`
+                            : `text-textSecondary hover:text-text hover:bg-surface border border-border`
+                        }
+                        ${
+                          buttonDisabled
+                            ? "opacity-50 cursor-not-allowed"
+                            : "cursor-pointer hover:scale-105 active:scale-95"
+                        }
+                      `}
+                      title={modeOption.description}
+                    >
+                      <Icon
+                        className={`
+                          w-5 h-5 transition-all duration-300
+                          ${
+                            isActive
+                              ? "text-white"
+                              : `${modeOption.color} group-hover:scale-110`
+                          }
+                        `}
+                      />
 
-          {/* Status Indicators */}
-          <div className="flex items-center justify-between mt-3 px-2">
-            <div className="flex items-center space-x-4">
-              {isConnected && (
-                <Badge variant="success" className="text-xs">
-                  <Wifi className="w-3 h-3 mr-1" />
-                  Connected
-                </Badge>
-              )}
+                      {/* Active indicator */}
+                      {isActive && (
+                        <div className="absolute -right-1 -top-1 w-3 h-3 bg-accent rounded-full animate-pulse" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
-              {requirementsComplete && (
-                <Badge variant="accent" className="text-xs">
-                  <CheckCircle className="w-3 h-3 mr-1" />
-                  Ready for Architecture
-                </Badge>
-              )}
-            </div>
+              {/* Input Area */}
+              <div className="flex-1 min-w-0 items-center">
+                {mode === "text" ? (
+                  /* Text Input */
+                  <form
+                    onSubmit={handleTextSend}
+                    className="flex items-end gap-3"
+                  >
+                    <div className="flex-1 items-center min-w-0">
+                      <textarea
+                        ref={textareaRef}
+                        className={`
+                          w-full resize-none bg-transparent text-text text-sm leading-relaxed
+                          placeholder-textMuted focus:outline-none min-h-[3rem] max-h-[120px]
+                          py-3 px-4 border border-border rounded-xl
+                          focus:border-accent focus:ring-1 focus:ring-accent/50
+                          transition-all duration-200
+                          ${
+                            buttonDisabled
+                              ? "cursor-not-allowed opacity-50"
+                              : ""
+                          }
+                        `}
+                        value={chatInput}
+                        onChange={handleInputChange}
+                        onKeyDown={handleKeyPress}
+                        placeholder={
+                          !isConnected
+                            ? "Connecting..."
+                            : isProcessing
+                            ? "Processing..."
+                            : "Type your message... (Shift+Enter for new line)"
+                        }
+                        disabled={buttonDisabled}
+                        rows={1}
+                        style={{ overflow: "hidden" }}
+                      />
+                    </div>
 
-            <div className="text-xs text-textMuted">
-              {mode === "text" ? "Type your message" : "Click to record"}
+                    <div className="flex-shrink-0 pb-1">
+                      <Button
+                        type="submit"
+                        variant="accent"
+                        size="md"
+                        disabled={buttonDisabled || !chatInput.trim()}
+                        icon={isProcessing ? Loader : Send}
+                        className={`
+                          w-12 h-12 !p-0 rounded-xl shadow-md hover:shadow-lg
+                          ${isProcessing ? "" : "hover:scale-105"}
+                          transition-all duration-200
+                        `}
+                        aria-label="Send message"
+                      >
+                        <span className="sr-only">Send</span>
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  /* Voice Input */
+                  <div className="flex items-center justify-center min-h-[3rem]">
+                    <div className="flex items-center space-x-6">
+                      {/* Audio Level Indicator */}
+                      {isRecording && (
+                        <div className="flex items-center space-x-1">
+                          {[...Array(12)].map((_, i) => (
+                            <div
+                              key={i}
+                              className={`
+                                w-1 rounded-full transition-all duration-150 ease-out
+                                ${
+                                  audioLevel > i * 8
+                                    ? getAudioLevelColor()
+                                    : "bg-border"
+                                }
+                              `}
+                              style={{
+                                height: `${Math.max(
+                                  8,
+                                  Math.min(
+                                    32,
+                                    audioLevel > i * 8 ? audioLevel / 3 + 12 : 8
+                                  )
+                                )}px`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Recording Button */}
+                      <div className="relative">
+                        <Button
+                          onClick={handleToggleRecording}
+                          disabled={buttonDisabled}
+                          variant={isRecording ? "accent" : "primary"}
+                          size="lg"
+                          className={`
+                            w-12 h-12 !p-0 rounded-full shadow-xl hover:shadow-2xl
+                            ${
+                              isRecording
+                                ? "bg-red-500 hover:bg-red-600 animate-pulse"
+                                : "bg-gradient-to-br from-primary to-secondary"
+                            }
+                            transition-all duration-300 group
+                            ${
+                              !buttonDisabled
+                                ? "hover:scale-110 active:scale-95 cursor-pointer"
+                                : "cursor-not-allowed opacity-50"
+                            }
+                          `}
+                        >
+                          {isRecording ? (
+                            <Square className="w-6 h-6 text-white fill-current" />
+                          ) : (
+                            <Mic className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" />
+                          )}
+                        </Button>
+
+                        {/* Pulse animation ring when recording */}
+                        {isRecording && (
+                          <>
+                            <div className="absolute inset-0 rounded-full bg-red-500 animate-ping opacity-20 pointer-events-none -z-10" />
+                            <div
+                              className="absolute inset-0 rounded-full bg-red-500 animate-ping opacity-10 pointer-events-none -z-10"
+                              style={{ animationDelay: "0.5s" }}
+                            />
+                          </>
+                        )}
+                      </div>
+
+                      {/* Recording Status */}
+                      {isRecording && (
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                          <span className="text-sm text-textMuted">
+                            Recording...
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Error Message */}
+                    {audioError && (
+                      <div className="flex items-center space-x-2 text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg mt-2">
+                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                        <span className="text-sm">{audioError}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

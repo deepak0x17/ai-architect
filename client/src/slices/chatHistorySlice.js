@@ -10,7 +10,6 @@ const initialState = {
       },
       isStreaming: false,
       streamingId: null,
-      audioChunks: [],
       transcript: null,
     },
   ],
@@ -25,9 +24,7 @@ const chatHistorySlice = createSlice({
   name: "chatHistory",
   initialState,
   reducers: {
-    // FIXED: addMessage should only add complete messages or create streaming placeholders
     addMessage: (state, action) => {
-      console.info(action.payload);
       const newMessage = {
         ...action.payload,
         timestamp: Date.now(),
@@ -39,18 +36,16 @@ const chatHistorySlice = createSlice({
         );
 
         if (existingIndex !== -1) {
-          // Update existing message with new payload properties
+          // Update existing message
           state.messages[existingIndex] = {
             ...state.messages[existingIndex],
             ...newMessage,
           };
           return;
-        } else {
-          console.log("Not exists Index");
         }
       }
 
-      // If no streamingId or no existing message, just push
+      // Add new message
       state.messages.push(newMessage);
 
       // Initialize streaming state if needed
@@ -67,55 +62,44 @@ const chatHistorySlice = createSlice({
       }
     },
 
-    // FIXED: updateStreamingMessage handles all streaming updates
     updateStreamingMessage: (state, action) => {
-      const { streamingId, content, finalMessage, audioChunks, isComplete } =
-        action.payload;
+      const { streamingId, content, finalMessage, isComplete } = action.payload;
 
-      console.info(action.payload);
-
-      if (!streamingId) {
-        console.info("No streaming Id");
-        return;
-      }
+      if (!streamingId) return;
 
       // Initialize streaming data if it doesn't exist
       if (!state.streamingMessages[streamingId]) {
         state.streamingMessages[streamingId] = {
-          content: action.payload.content,
-          isComplete: action.payload.isComplete,
+          content: action.payload.content || "",
+          isComplete: action.payload.isComplete || false,
         };
       }
 
       const streamingData = state.streamingMessages[streamingId];
 
-      // FIXED: Append content (don't replace)
+      // Append content (don't replace)
       if (content !== undefined) {
         streamingData.content += content;
       }
 
-      // FIXED: If message is complete, update the actual message in the array
+      // If message is complete, update the actual message
       if (isComplete && finalMessage !== undefined) {
         const messageIndex = state.messages.findIndex(
           (msg) => msg.streamingId === streamingId
         );
 
         if (messageIndex !== -1) {
-          // Update the message with final content and mark as not streaming
           state.messages[messageIndex] = {
             ...state.messages[messageIndex],
             message:
               typeof finalMessage === "string" ? finalMessage : finalMessage,
             isStreaming: false,
-            audioChunks:
-              audioChunks || state.messages[messageIndex].audioChunks || [],
           };
         }
 
         // Clean up streaming state
         delete state.streamingMessages[streamingId];
       } else {
-        // Update streaming state
         streamingData.isComplete = isComplete || false;
       }
     },
@@ -147,24 +131,6 @@ const chatHistorySlice = createSlice({
       return { ...initialState };
     },
 
-    // Voice-specific actions
-    addTranscript: (state, action) => {
-      const { messageIndex, transcript } = action.payload;
-      if (state.messages[messageIndex]) {
-        state.messages[messageIndex].transcript = transcript;
-      }
-    },
-
-    addAudioChunks: (state, action) => {
-      const { messageIndex, audioChunks } = action.payload;
-      if (state.messages[messageIndex]) {
-        state.messages[messageIndex].audioChunks = [
-          ...state.messages[messageIndex].audioChunks,
-          audioChunks || [],
-        ];
-      }
-    },
-
     updateConnectionStatus: (state, action) => {
       state.isConnected = action.payload;
     },
@@ -174,32 +140,12 @@ const chatHistorySlice = createSlice({
         sender: "system",
         message: {
           response: `Error: ${action.payload.error}`,
-          discussion_focus: "error",
         },
         timestamp: Date.now(),
         isError: true,
       });
     },
 
-    clearExistingAudioChunks: (state, action) => {
-      const { messageIndex } = action.payload;
-      if (messageIndex) {
-        const existingIndex = state.messages.findIndex(
-          (msg) => msg.streamingId === messageIndex
-        );
-
-        if (existingIndex !== -1) {
-          // Update existing message with new payload properties
-          state.messages[existingIndex].audioChunks = [];
-          return;
-        } else {
-          console.log("Not exists Index");
-          return;
-        }
-      }
-    },
-
-    // FIXED: Update streaming transcript for user messages
     updateStreamingTranscript: (state, action) => {
       const { streamingId, transcript, isStreaming } = action.payload;
 
@@ -209,11 +155,8 @@ const chatHistorySlice = createSlice({
         );
 
         if (messageIndex !== -1) {
-          // FIXED: Append transcript content for real-time display
-          const currentTranscript =
-            state.messages[messageIndex].transcript || "notfound";
           state.messages[messageIndex].transcript = transcript;
-          state.messages[messageIndex].message = currentTranscript;
+          state.messages[messageIndex].message = transcript;
           state.messages[messageIndex].isStreaming = isStreaming;
         }
       }
@@ -230,12 +173,9 @@ export const {
   setProcessingState,
   clearStreamingContent,
   resetChatHistory,
-  addTranscript,
-  addAudioChunks,
   updateConnectionStatus,
   addErrorMessage,
   updateStreamingTranscript,
-  clearExistingAudioChunks,
 } = chatHistorySlice.actions;
 
 export default chatHistorySlice.reducer;

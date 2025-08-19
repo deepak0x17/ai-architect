@@ -96,34 +96,13 @@ const VoiceRecorder = ({
     return "bg-red-400";
   };
 
-  const getStatusMessage = () => {
-    if (error) return { text: error, variant: "error" };
-    if (isProcessing) return { text: "Processing...", variant: "warning" };
-    if (isRecording)
-      return { text: "Recording... Click to stop", variant: "accent" };
-    return { text: "Click to start recording", variant: "default" };
-  };
-
-  const status = getStatusMessage();
-
   // DEBUG: Log button state
   const buttonDisabled = disabled || isProcessing;
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <Card className="p-6 shadow-lg hover:shadow-xl transition-all duration-300 backdrop-blur-sm">
+      <Card className="p-3 shadow-lg hover:shadow-xl transition-all duration-300 backdrop-blur-sm">
         <div className="flex flex-col items-center space-y-4">
-          {/* DEBUG: Status display */}
-          <div className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded font-mono">
-            DEBUG: disabled={disabled.toString()}, processing=
-            {isProcessing.toString()}, recording={isRecording.toString()}
-          </div>
-
-          {/* Status Badge */}
-          <Badge variant={status.variant} className="text-sm px-3 py-1">
-            {status.text}
-          </Badge>
-
           {/* Audio Level Indicator */}
           {isRecording && (
             <div className="w-full max-w-xs">
@@ -162,12 +141,6 @@ const VoiceRecorder = ({
 
           {/* Recording Button */}
           <div className="relative">
-            {/* DEBUG: Add more detailed logging */}
-            <div className="text-xs bg-blue-100 dark:bg-blue-900 p-1 rounded font-mono mb-2">
-              BUTTON STATE: disabled={buttonDisabled.toString()}, cursor=
-              {buttonDisabled ? "not-allowed" : "pointer"}
-            </div>
-
             <Button
               onClick={handleToggleRecording} // Use the useCallback version directly
               disabled={buttonDisabled}
@@ -206,17 +179,6 @@ const VoiceRecorder = ({
               </>
             )}
           </div>
-
-          {/* Test button for debugging (remove in production) */}
-          <button
-            onClick={() =>
-              console.log("🧪 TEST BUTTON CLICKED - this should always work")
-            }
-            className="text-xs bg-green-500 text-white px-2 py-1 rounded"
-          >
-            Test Click (should always work)
-          </button>
-
           {/* Error Message */}
           {error && (
             <div className="flex items-center space-x-2 text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">
@@ -231,20 +193,6 @@ const VoiceRecorder = ({
               <p className="text-sm text-textMuted mb-2">
                 Click the microphone to start recording
               </p>
-              <div className="flex items-center justify-center space-x-4 text-xs text-textMuted">
-                <div className="flex items-center space-x-1">
-                  <div className="w-2 h-2 bg-accent rounded-full" />
-                  <span>Good signal</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full" />
-                  <span>Medium</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <div className="w-2 h-2 bg-red-400 rounded-full" />
-                  <span>Too loud</span>
-                </div>
-              </div>
             </div>
           )}
         </div>

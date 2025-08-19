@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import WebSocket, WebSocketException
 from dotenv import load_dotenv
 from agents.chat_agent import get_chat_response_stream
-from agents.voice_agents import generate_n_stream_transcript, generate_n_stream_tts
+from agents.voice_agents import generate_n_stream_transcript, generate_tts_wav
 from datetime import datetime
 import uuid
 from utils.log import logger, dev_logger
@@ -21,14 +21,17 @@ class WebSocketManager:
         self.message_id: dict[str, str] = {}
         self.active_connections: dict[str, WebSocket] = {}
         self.conversation_states: dict[str, dict] = {}
-        self.text_chunks: dict[str, list] = {}
+        # Separate storage for TTS processing
+        self.tts_buffers: dict[str, list] = {}  # Buffer incomplete sentences for TTS
+        self.tts_queues: dict[str, asyncio.Queue] = (
+            {}
+        )  # Queue completed sentences for TTS
 
     async def connect(
         self,
         websocket: Annotated[WebSocket, "Connected Websocket"],
         client_id: Annotated[str, "Client id of websocket"],
-    ) -> Annotated[None, "Function to initialise and connect to websocket"]:
-        """Function to initialise and connect to websocket"""
+    ) -> None:
         try:
             await websocket.accept()
             self.active_connections[client_id] = websocket
@@ -43,30 +46,28 @@ class WebSocketManager:
         except WebSocketException as we:
             logger.error(f"client {client_id} NOT connected. err: {we}")
 
-    def disconnect(
-        self, client_id: Annotated[str, "Client Id"]
-    ) -> Annotated[None, "Function to disconnect and delete session states"]:
-        """Function to disconnect and delete session states"""
+    def disconnect(self, client_id: str) -> None:
         if client_id in self.active_connections:
             del self.active_connections[client_id]
-
         if client_id in self.conversation_states:
             del self.conversation_states[client_id]
-
-        logger.info(f"Connection deisconnected for client {client_id}")
+        # Clean up TTS buffers
+        if client_id in self.tts_buffers:
+            del self.tts_buffers[client_id]
+        if client_id in self.tts_queues:
+            del self.tts_queues[client_id]
+        logger.info(f"Connection disconnected for client {client_id}")
 
     def get_conversation_state(self, client_id: str) -> dict:
-        """Get conversation state for architecture generation"""
         return self.conversation_states.get(client_id, {})
 
     async def _send_message(
         self,
-        client_id: Annotated[str, "Client Id"],
-        event: Annotated[str | None, "Event of the payload"],
-        data: Annotated[dict, "message to be sent to client"] = {},
-        request_id: Annotated[str | None, "unique id of each request"] = "",
-    ) -> Annotated[None, "Function to send message to client"]:
-        """Function to send message to client"""
+        client_id: str,
+        event: str | None,
+        data: dict = {},
+        request_id: str | None = "",
+    ) -> None:
         if client_id in self.active_connections:
             request_id = str(uuid.uuid4()) if not request_id else request_id
             message = {
@@ -79,102 +80,109 @@ class WebSocketManager:
             try:
                 await self.active_connections[client_id].send_json(message)
                 logger.debug(f"Message sent to client - {client_id}")
-                # dev_logger.debug(f"Message sent to client - {client_id}")
             except Exception as e:
                 logger.error(f"Error sending message to {client_id}: {e}")
-                dev_logger.error(f"Error sending message to {client_id}: {e}")
 
-    async def _send_audio(
-        self,
-        client_id: Annotated[str, "Client Id"],
-        request_id: Annotated[str, "requst id for audio response"],
-        message: Annotated[dict, "message to be sent to client"],
-    ) -> Annotated[None, "Function to send audio to client"]:
-        audio_session_id = str(uuid.uuid4()) if not request_id else request_id
-        try:
+    def _process_text_for_tts(self, text_chunk: str, session_id: str) -> str | None:
+        """
+        Process text chunks and return complete sentences for TTS.
+        Non-blocking - just accumulates chunks until we have a complete sentence.
+        """
+        if session_id not in self.tts_buffers:
+            self.tts_buffers[session_id] = []
 
-            self.conversation_states[client_id]["audio_session_id"] = audio_session_id
+        # Add chunk to buffer
+        self.tts_buffers[session_id].append(text_chunk)
 
-            if "is_complete" in message and message["is_complete"]:
-                await self._send_message(
-                    client_id=client_id,
-                    request_id=audio_session_id,
-                    data={
-                        "is_requirements_gathered": message.get(
-                            "is_requirements_gathered"
-                        ),
-                    },
-                    event="request.audio.complete",
-                )
+        # Check if we have a complete sentence (ends with . ! ? or has multiple sentences)
+        current_text = "".join(self.tts_buffers[session_id])
 
-            await self._send_message(
-                client_id=client_id,
-                request_id=audio_session_id,
-                event="request.audio.started",
-            )
+        # Look for sentence endings
+        sentence_endings = [". ", "? ", ".\n", "?\n"]
 
-            async for chunk in generate_n_stream_tts(message.get("text", "")):
-                if chunk.get("type") == "audio_stream":
-                    audio_content = chunk.get("content")
-                    if audio_content:
-                        base64_content = base64.b64encode(audio_content).decode("utf-8")
-                    else:
-                        base64_content = None
-                    await self._send_message(
-                        client_id=client_id,
-                        request_id=audio_session_id,
-                        event="response.audio.chunk",
-                        data={
-                            "chunk_id": chunk.get("chunk_id"),
-                            "content": base64_content,
-                        },
+        for ending in sentence_endings:
+            if ending in current_text:
+                # Find the last complete sentence
+                parts = current_text.split(ending)
+                if len(parts) > 1:
+                    # We have at least one complete sentence
+                    complete_sentences = ending.join(parts[:-1]) + ending.strip()
+                    remaining_text = parts[-1]
+
+                    # Update buffer with remaining text
+                    self.tts_buffers[session_id] = (
+                        [remaining_text] if remaining_text.strip() else []
                     )
 
-                if chunk.get("type") == "audio_complete":
-                    await self._send_message(
-                        client_id=client_id,
-                        request_id=audio_session_id,
-                        event="response.audio.chunk.complete",
-                    )
+                    return complete_sentences.strip()
 
-        except Exception as e:
-            logger.error(f"Audio streaming error for {client_id}: {e}")
-            await self._send_message(
-                client_id,
-                request_id=audio_session_id,
-                event="response.error",
-                data={"error": f"Can't stream audio"},
-            )
+        # If text is getting long without sentence ending, send it anyway (fallback)
+        if len(current_text) > 200:
+            complete_text = current_text
+            self.tts_buffers[session_id] = []
+            return complete_text.strip()
 
-    def _process_text_chunks(self, text_chunks_str: str, client_id: str) -> None | str:
-        message_id = self.message_id[client_id]
-        if not text_chunks_str.endswith("."):
-            self.text_chunks[message_id].append(text_chunks_str)
-        else:
-            full_text = "".join(self.text_chunks[message_id] + [text_chunks_str])
-            self.text_chunks[message_id] = []
-            return full_text
+        return None  # No complete sentence yet
 
+    async def _finalize_tts_buffer(self, session_id: str) -> str | None:
+        """Get any remaining text in TTS buffer when streaming is complete"""
+        if session_id in self.tts_buffers and self.tts_buffers[session_id]:
+            remaining_text = "".join(self.tts_buffers[session_id]).strip()
+            self.tts_buffers[session_id] = []
+            return remaining_text if remaining_text else None
         return None
+
+    async def _tts_sentence_processor(self, client_id: str, session_id: str):
+        if session_id not in self.tts_queues:
+            self.tts_queues[session_id] = asyncio.Queue()
+
+        queue = self.tts_queues[session_id]
+
+        try:
+            while True:
+                sentence = await queue.get()
+                if sentence == "__TTS_COMPLETE__":
+                    break
+
+                if sentence and sentence.strip():
+                    try:
+                        # New: call your wav TTS function (must return bytes of wav)
+                        wav_bytes = await generate_tts_wav(sentence)
+                        b64_wav = base64.b64encode(wav_bytes).decode("utf-8")
+
+                        await self._send_message(
+                            client_id=client_id,
+                            request_id=session_id,
+                            event="response.audio.sentence",  # new event name
+                            data={
+                                "content": b64_wav,
+                                "audio_format": "wav",
+                                "text": sentence,
+                            },
+                        )
+                    except Exception as e:
+                        logger.error(f"TTS wav generation failed: {e}")
+                queue.task_done()
+        finally:
+            if session_id in self.tts_queues:
+                del self.tts_queues[session_id]
 
     async def handle_text_message(
         self,
-        client_id: Annotated[str, "Client Id"],
-        message: Annotated[str, "message sent by client"],
-        is_audio_out: Annotated[bool, "Should audio be played"] = False,
-    ) -> Annotated[
-        None, "Function to handle text message sent by client and send response back"
-    ]:
-        # dev_logger.warning("Request id recieveed", request_id)
+        client_id: str,
+        message: str,
+        is_audio_out: bool = False,
+    ) -> None:
         session_id = str(uuid.uuid4())
         logger.warning("handle text mess id", session_id)
 
-        # print(f"Handling text message for client {client_id}: {message}")
         try:
-
             state = self.conversation_states[client_id]
             self.message_id[client_id] = session_id
-            self.text_chunks[session_id] = []
+
+            # Initialize TTS buffer for this session
+            self.tts_buffers[session_id] = []
+
             await self._send_message(
                 client_id,
                 request_id=session_id,
@@ -182,49 +190,60 @@ class WebSocketManager:
                 data={},
             )
 
+            # Start TTS processor in background if audio output is needed
+            tts_task = None
+            if is_audio_out:
+                await self._send_message(
+                    client_id=client_id,
+                    request_id=session_id,
+                    event="request.audio.started",
+                )
+                tts_task = asyncio.create_task(
+                    self._tts_sentence_processor(client_id, session_id)
+                )
+
             async for chunk in get_chat_response_stream(
                 user_message=message, prev_res_id=state.get("prev_chat_id", "")
             ):
-
                 if chunk.get("type") == "stream_content":
-                    # print(f"📄 Text streaming for session {session_id[:8]}")
+                    content = chunk.get("content", "")
+
+                    # Send text immediately (non-blocking)
                     await self._send_message(
                         client_id,
                         request_id=session_id,
                         event="response.text.stream",
                         data={
-                            "content": chunk.get("content", ""),
+                            "content": content,
                             "is_complete": False,
                             "chunk_id": chunk.get("chunk_id"),
                         },
                     )
+
+                    # Process for TTS in parallel (non-blocking)
                     if is_audio_out:
-                        print("Audio true")
-                        dev_logger.debug("Is audio true")
-                        text_for_audio = self._process_text_chunks(
-                            chunk.get("content", ""), client_id
-                        )
-                        if text_for_audio:
-                            dev_logger.debug("found audio array")
-                            print(f"🎶 Sending audio for text:")
-                            await self._send_audio(
-                                client_id,
-                                request_id=session_id,
-                                message={"text": text_for_audio, "is_complete": False},
-                            )
+                        sentence = self._process_text_for_tts(content, session_id)
+
+                        if sentence:
+                            # Queue the complete sentence for TTS processing
+                            await self.tts_queues[session_id].put(sentence)
 
                 elif chunk.get("type") == "complete_content":
+                    # Handle any remaining text in TTS buffer
+                    # if is_audio_out:
 
+                    # Update conversation state
                     state["prev_chat_id"] = chunk.get("chat_id")
                     state["chat_history"].append({"sender": "user", "message": message})
                     state["chat_history"].append(
                         {"sender": "bot", "message": chunk.get("full_response")}
                     )
                     state["chat_history"] = state["chat_history"][-2:]
+
                     if chunk.get("is_requirements_gathered"):
                         state["is_requirements_gathered"] = True
-                    print("Sending final response")
 
+                    # Send text completion immediately
                     await self._send_message(
                         client_id,
                         request_id=session_id,
@@ -237,18 +256,33 @@ class WebSocketManager:
                             ],
                         },
                     )
+
+                    # Wait for TTS to complete before sending audio completion
                     if is_audio_out:
-                        await self._send_audio(
+                        remaining_text = await self._finalize_tts_buffer(session_id)
+                        if remaining_text:
+                            await self.tts_queues[session_id].put(remaining_text)
+
+                        # Signal TTS completion
+                        await self.tts_queues[session_id].put("__TTS_COMPLETE__")
+                        if tts_task:
+                            await tts_task
+                        await self._send_message(
                             client_id=client_id,
                             request_id=session_id,
-                            message={
+                            event="response.audio.complete",
+                            data={
                                 "is_requirements_gathered": state[
                                     "is_requirements_gathered"
                                 ],
-                                "is_complete": True,
+                                "content": chunk.get("full_response"),
                             },
                         )
+
                 elif chunk.get("type") == "error":
+                    if is_audio_out and tts_task:
+                        tts_task.cancel()
+
                     await self._send_message(
                         client_id,
                         request_id=session_id,
@@ -257,20 +291,29 @@ class WebSocketManager:
                             "error": f"Error handling text message for client {client_id}"
                         },
                     )
+                    return
+
         except Exception as e:
-            print(e)
             logger.error(f"Error handling text message for client {client_id}: {e}")
+            await self._send_message(
+                client_id,
+                request_id=session_id,
+                event="response.error",
+                data={"error": f"Error handling text message for client {client_id}"},
+            )
+        finally:
+            # Clean up buffers
+            if session_id in self.tts_buffers:
+                del self.tts_buffers[session_id]
 
     async def handle_voice_message(
         self,
-        client_id: Annotated[str, "Client Id"],
-        audio_data: Annotated[bytes, "Encoded audio data from client"],
-    ) -> Annotated[
-        None, "Function to handle audio message sent by client and send response back"
-    ]:
-        # print("recieved audio data", audio_data[:7])
+        client_id: str,
+        audio_data: bytes,
+    ) -> None:
         session_id = str(uuid.uuid4())
         logger.warning("handle voice id", session_id)
+
         try:
             if not audio_data:
                 await self._send_message(
@@ -280,8 +323,8 @@ class WebSocketManager:
                     request_id=session_id,
                 )
                 return
-            state = self.conversation_states[client_id]
 
+            state = self.conversation_states[client_id]
             state["audio_session_id"] = session_id
             transcript = ""
             audio_data = base64.b64decode(audio_data)
@@ -295,7 +338,6 @@ class WebSocketManager:
 
             async for chunk in generate_n_stream_transcript(audio_data):
                 if chunk.get("type") == "transcript_stream":
-                    # dev_logger.debug("Inside trans stream")
                     await self._send_message(
                         client_id=client_id,
                         request_id=session_id,
@@ -306,7 +348,7 @@ class WebSocketManager:
                             "chunk_id": chunk.get("chunk_id"),
                         },
                     )
-                if chunk.get("type") == "transcript_complete":
+                elif chunk.get("type") == "transcript_complete":
                     transcript = chunk.get("content", "")
                     await self._send_message(
                         client_id,
@@ -317,9 +359,7 @@ class WebSocketManager:
                             "is_complete": True,
                         },
                     )
-                    # dev_logger.debug(chunk.get("content"))
-
-                if chunk.get("type") == "error":
+                elif chunk.get("type") == "error":
                     await self._send_message(
                         client_id,
                         request_id=session_id,
@@ -329,12 +369,15 @@ class WebSocketManager:
                         },
                     )
                     return
+
             state["chat_history"].append({"sender": "user", "message": transcript})
             state["chat_history"] = state["chat_history"][-2:]
 
+            # Process the transcribed text with audio output
             await self.handle_text_message(
                 client_id=client_id, message=transcript, is_audio_out=True
             )
+
         except Exception as e:
             logger.error(f"Error handling voice message for client {client_id}: {e}")
             await self._send_message(
@@ -345,9 +388,7 @@ class WebSocketManager:
             )
 
     async def handle_mode_change(self, client_id: str, mode: str):
-        """Handle mode changes with cleanup"""
         if client_id in self.conversation_states:
-            # Cancel any ongoing audio tasks when switching modes
             if self.conversation_states[client_id].get("audio_session_id"):
                 self.conversation_states[client_id]["audio_session_id"] = ""
 

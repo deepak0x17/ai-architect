@@ -73,21 +73,35 @@ async def generate_n_stream_transcript(
         print(f"Error generating transcript: {e}")
 
 
-async def generate_n_stream_tts(text: str) -> AsyncGenerator[dict[str, Any], None]:
+# async def generate_n_stream_tts(text: str) -> AsyncGenerator[dict[str, Any], None]:
+#     try:
+#         yield {"type": "start_audio_stream"}
+#         async with async_client.audio.speech.with_streaming_response.create(
+#             model="gpt-4o-mini-tts",
+#             voice="coral",
+#             input=text,
+#             instructions="Speak in a cheerful and positive tone.",
+#             response_format="pcm",
+#         ) as response:
+#             chunk_id: int = 1
+#             async for chunk in response.iter_bytes():
+#                 yield {"type": "audio_stream", "content": chunk, "chunk_id": chunk_id}
+#                 chunk_id += 1
+
+#         yield {"type": "audio_complete"}
+
+#     except Exception as e:
+#         yield {"type": "error", "error": str(e)}
+
+
+async def generate_tts_wav(text: str) -> bytes:
     try:
-        yield {"type": "start_audio_stream"}
-        async with async_client.audio.speech.with_streaming_response.create(
+        response = await async_client.audio.speech.create(
             model="gpt-4o-mini-tts",
             voice="coral",
             input=text,
-            instructions="Speak in a cheerful and positive tone.",
-        ) as response:
-            chunk_id: int = 1
-            async for chunk in response.iter_bytes():
-                yield {"type": "audio_stream", "content": chunk, "chunk_id": chunk_id}
-                chunk_id += 1
-
-        yield {"type": "audio_complete"}
-
+            response_format="wav",
+        )
+        return response.content  # type:ignore
     except Exception as e:
-        yield {"type": "error", "error": str(e)}
+        raise RuntimeError(f"TTS error: {e}")

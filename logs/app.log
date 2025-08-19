@@ -473,3 +473,100 @@
 2025-08-18 23:23:33,080 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755539204774_4kokobkl7
 2025-08-18 23:28:11,120 - websocket_routes -Line: 88 - INFO - Client client_1755539680054_wlvby7wex disconnected
 2025-08-18 23:28:11,143 - websocket_controller -Line: 56 - INFO - Connection deisconnected for client client_1755539680054_wlvby7wex
+2025-08-19 10:33:35,433 - websocket_routes -Line: 88 - INFO - Client client_1755579406909_tc4ye5gct disconnected
+2025-08-19 10:33:35,434 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755579406909_tc4ye5gct
+2025-08-19 10:39:16,555 - websocket_routes -Line: 88 - INFO - Client client_1755579406909_tc4ye5gct disconnected
+2025-08-19 10:39:16,556 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755579406909_tc4ye5gct
+2025-08-19 10:45:15,272 - websocket_routes -Line: 88 - INFO - Client client_1755579406909_tc4ye5gct disconnected
+2025-08-19 10:45:15,273 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755579406909_tc4ye5gct
+2025-08-19 10:49:11,158 - websocket_routes -Line: 88 - INFO - Client client_1755580516170_8441105dz disconnected
+2025-08-19 10:49:11,159 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755580516170_8441105dz
+2025-08-19 12:18:47,640 - websocket_routes -Line: 88 - INFO - Client client_1755586127307_17ed9svi1 disconnected
+2025-08-19 12:18:47,641 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755586127307_17ed9svi1
+2025-08-19 12:18:59,914 - websocket_routes -Line: 88 - INFO - Client client_1755586127307_17ed9svi1 disconnected
+2025-08-19 12:18:59,915 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755586127307_17ed9svi1
+2025-08-19 12:44:09,347 - websocket_routes -Line: 88 - INFO - Client client_1755586127307_17ed9svi1 disconnected
+2025-08-19 12:44:09,350 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755586127307_17ed9svi1
+2025-08-19 12:51:19,935 - websocket_routes -Line: 88 - INFO - Client client_1755587650713_p0rvw8p33 disconnected
+2025-08-19 12:51:19,936 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755587650713_p0rvw8p33
+2025-08-19 12:54:58,013 - websocket_routes -Line: 88 - INFO - Client client_1755588080777_9kvx41iel disconnected
+2025-08-19 12:54:58,014 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755588080777_9kvx41iel
+2025-08-19 12:56:25,316 - websocket_routes -Line: 88 - INFO - Client client_1755588298865_qvyt9lxj7 disconnected
+2025-08-19 12:56:25,324 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755588298865_qvyt9lxj7
+2025-08-19 12:59:13,162 - websocket_routes -Line: 88 - INFO - Client client_1755588386186_1u513y9u6 disconnected
+2025-08-19 12:59:13,162 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755588386186_1u513y9u6
+2025-08-19 13:04:59,462 - websocket_routes -Line: 88 - INFO - Client client_1755588553917_dq2fvkd76 disconnected
+2025-08-19 13:04:59,463 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755588553917_dq2fvkd76
+2025-08-19 13:10:20,149 - websocket_routes -Line: 88 - INFO - Client client_1755588900450_t4lvjf2ji disconnected
+2025-08-19 13:10:20,161 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755588900450_t4lvjf2ji
+2025-08-19 13:49:43,221 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 13:49:43,221 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 13:51:25,408 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 13:51:25,408 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 13:59:23,098 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 13:59:23,098 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 14:04:58,339 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 14:04:58,339 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 14:12:11,304 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 14:12:11,305 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 14:24:32,682 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:24:34,329 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:24:36,048 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:24:37,606 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:27:54,012 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:27:55,338 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:27:58,794 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:28:00,498 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:28:13,290 - websocket_routes -Line: 88 - INFO - Client client_1755591582866_7pe3gnh9z disconnected
+2025-08-19 14:28:13,291 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755591582866_7pe3gnh9z
+2025-08-19 14:28:36,114 - websocket_routes -Line: 88 - INFO - Client client_1755593894639_weghqker4 disconnected
+2025-08-19 14:28:36,117 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593894639_weghqker4
+2025-08-19 14:29:34,800 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:29:35,967 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:29:38,015 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:29:39,500 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:30:13,373 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:30:14,329 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:30:15,994 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:30:17,556 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:30:19,778 - websocket_controller -Line: 164 - ERROR - TTS wav generation failed: TTS error: 'HttpxBinaryResponseContent' object has no attribute 'data'
+2025-08-19 14:41:33,675 - websocket_routes -Line: 88 - INFO - Client client_1755593917242_c26uapdmf disconnected
+2025-08-19 14:41:33,675 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593917242_c26uapdmf
+2025-08-19 14:41:33,677 - websocket_routes -Line: 88 - INFO - Client client_1755593992155_up35z41by disconnected
+2025-08-19 14:41:33,678 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593992155_up35z41by
+2025-08-19 14:41:40,156 - websocket_routes -Line: 88 - INFO - Client client_1755593917242_c26uapdmf disconnected
+2025-08-19 14:41:40,158 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593917242_c26uapdmf
+2025-08-19 14:42:57,879 - websocket_routes -Line: 88 - INFO - Client client_1755593992155_up35z41by disconnected
+2025-08-19 14:42:57,879 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593992155_up35z41by
+2025-08-19 14:42:57,880 - websocket_routes -Line: 88 - INFO - Client client_1755594698282_jcswodm75 disconnected
+2025-08-19 14:42:57,880 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755594698282_jcswodm75
+2025-08-19 14:44:35,511 - websocket_routes -Line: 88 - INFO - Client client_1755593992155_up35z41by disconnected
+2025-08-19 14:44:35,511 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755593992155_up35z41by
+2025-08-19 14:44:35,512 - websocket_routes -Line: 88 - INFO - Client client_1755594698282_jcswodm75 disconnected
+2025-08-19 14:44:35,512 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755594698282_jcswodm75
+2025-08-19 14:54:36,484 - websocket_routes -Line: 88 - INFO - Client client_1755595285644_ciyra5l6q disconnected
+2025-08-19 14:54:36,485 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755595285644_ciyra5l6q
+2025-08-19 14:58:44,648 - websocket_routes -Line: 88 - INFO - Client client_1755595481183_xsrwybcjz disconnected
+2025-08-19 14:58:44,648 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755595481183_xsrwybcjz
+2025-08-19 15:04:12,845 - websocket_routes -Line: 88 - INFO - Client client_1755595725211_f7idddj0d disconnected
+2025-08-19 15:04:12,846 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755595725211_f7idddj0d
+2025-08-19 15:04:46,953 - websocket_routes -Line: 88 - INFO - Client client_1755596053387_7ruv6qf1b disconnected
+2025-08-19 15:04:46,954 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755596053387_7ruv6qf1b
+2025-08-19 15:08:32,356 - websocket_routes -Line: 88 - INFO - Client client_1755596095872_8xus5lwpk disconnected
+2025-08-19 15:08:32,358 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755596095872_8xus5lwpk
+2025-08-19 16:25:28,991 - websocket_routes -Line: 88 - INFO - Client client_1755596313333_yj3dt8lot disconnected
+2025-08-19 16:25:28,992 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755596313333_yj3dt8lot
+2025-08-19 16:42:16,793 - websocket_routes -Line: 88 - INFO - Client client_1755601298006_sdb7y02z4 disconnected
+2025-08-19 16:42:16,794 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755601298006_sdb7y02z4
+2025-08-19 16:43:32,871 - websocket_routes -Line: 88 - INFO - Client client_1755601937921_vqu23qfvj disconnected
+2025-08-19 16:43:32,872 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755601937921_vqu23qfvj
+2025-08-19 16:45:08,316 - websocket_routes -Line: 88 - INFO - Client client_1755602014638_jvseiye5b disconnected
+2025-08-19 16:45:08,316 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755602014638_jvseiye5b
+2025-08-19 16:58:32,383 - websocket_routes -Line: 88 - INFO - Client client_1755602478618_dq1tk887q disconnected
+2025-08-19 16:58:32,384 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755602478618_dq1tk887q
+2025-08-19 17:10:52,689 - websocket_routes -Line: 88 - INFO - Client client_1755602913040_va2awjeug disconnected
+2025-08-19 17:10:52,690 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755602913040_va2awjeug
+2025-08-19 17:40:18,608 - websocket_routes -Line: 88 - INFO - Client client_1755605417000_2w6yexnnq disconnected
+2025-08-19 17:40:18,608 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755605417000_2w6yexnnq
+2025-08-19 17:41:17,276 - websocket_routes -Line: 88 - INFO - Client client_1755605425745_a3fivsu0t disconnected
+2025-08-19 17:41:17,276 - websocket_controller -Line: 59 - INFO - Connection disconnected for client client_1755605425745_a3fivsu0t

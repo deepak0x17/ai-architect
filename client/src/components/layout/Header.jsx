@@ -1,18 +1,33 @@
 // src/components/layout/Header.jsx
-import React from "react";
-import { ShieldCheck, MessageSquare, Layers } from "lucide-react";
+import {
+  ShieldCheck,
+  MessageSquare,
+  Layers,
+  Wifi,
+  WifiOff,
+  CheckCircle,
+} from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useTheme } from "../../contexts/ThemeContext";
-
+import { useGlobalWebSocket } from "../../contexts/WebSocketContext";
+import { useSelector } from "react-redux";
+import { Badge } from "../ui/Badge";
 const Header = () => {
+  const { requirementsComplete } = useSelector((state) => state.chatHistory);
+  const { isConnected } = useGlobalWebSocket();
   const location = useLocation();
   const { isDark } = useTheme();
 
-  const isActive = (path) =>
-    location.pathname === path
-      ? "bg-primary text-white shadow-lg scale-105"
-      : "bg-surface hover:bg-surfaceHover text-textSecondary hover:text-text";
+  const isActive = (path) => {
+    if (location.pathname === path) {
+      return "bg-primary text-white shadow-lg scale-105";
+    }
+    if (path === "/architecture" && requirementsComplete) {
+      return "bg-accent text-white shadow-lg hover:bg-accent/90";
+    }
+    return "bg-surface hover:bg-surfaceHover text-textSecondary hover:text-text";
+  };
 
   const navigationItems = [
     {
@@ -100,6 +115,21 @@ const Header = () => {
               );
             })}
           </nav>
+
+          {/* Status Indicators */}
+          <div className="flex items-center space-x-4">
+            {isConnected ? (
+              <Badge variant="success" className="text-xs">
+                <Wifi className="w-3 h-3 mr-1" />
+                Connected
+              </Badge>
+            ) : (
+              <Badge variant="error" className="text-xs">
+                <WifiOff className="w-3 h-3 mr-1" />
+                Disconnected
+              </Badge>
+            )}
+          </div>
 
           {/* Theme Toggle */}
           <div className="flex items-center space-x-2">

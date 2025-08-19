@@ -160,7 +160,7 @@ export const WebSocketProvider = ({ children, baseUrl }) => {
       wsRef.current.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
-          console.log("📥 Message received:", message);
+          // console.log("📥 Message received:", message);
 
           // Broadcast to all listeners
           broadcastMessage(message);

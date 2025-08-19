@@ -1,4 +1,4 @@
-// frontend/src/hooks/useAudio.js
+// frontend/src/hooks/useAudio.js - PCM Real-time Streaming
 
 import { useState, useRef, useCallback, useEffect } from "react";
 
@@ -17,27 +17,29 @@ const useAudio = () => {
   const analyserRef = useRef(null);
   const animationFrameRef = useRef(null);
 
-  // Streaming audio refs
+  // PCM Streaming refs
   const streamingAudioContextRef = useRef(null);
   const streamingGainNodeRef = useRef(null);
-  const streamingSourceRef = useRef(null);
-  const audioBufferQueueRef = useRef([]);
-  const isPlayingStreamRef = useRef(false);
   const currentSessionRef = useRef(null);
 
-  // Track all active audio sources for proper cleanup
+  // PCM Buffer management
+  const pcmBufferRef = useRef([]); // Raw PCM chunks
+  const playbackScheduleRef = useRef({ nextStartTime: 0, isPlaying: false });
+  const bufferSizeRef = useRef(0); // Track total buffered samples
+
+  // PCM Configuration
+  const PCM_SAMPLE_RATE = 24000; // 24kHz
+  const PCM_CHANNELS = 1; // Mono
+  const PCM_BIT_DEPTH = 16; // 16-bit
+  const MIN_BUFFER_SIZE = PCM_SAMPLE_RATE * 0.3; // 300ms of audio before starting
+  const CHUNK_DURATION = 0.1; // 100ms chunks for smooth playback
+
+  // Track active sources
   const activeAudioSourcesRef = useRef(new Set());
   const activeHTMLAudioRef = useRef(null);
 
-  // DEBUG: Log state changes
-  useEffect(() => {
-    console.log("🎵 useAudio state changed:", {
-      isRecording,
-      isPlaying,
-      error,
-      mediaRecorderState: mediaRecorderRef.current?.state || "null",
-    });
-  }, [isRecording, isPlaying, error]);
+  const audioQueueRef = useRef([]);
+  const isPlayingRef = useRef(false);
 
   // Initialize streaming audio context
   useEffect(() => {
@@ -60,9 +62,216 @@ const useAudio = () => {
     };
   }, []);
 
-  // Start recording audio
+  const playAudioSentence = useCallback((base64Wav) => {
+    console.log("Inside use audio to play sentence");
+    const byteArray = Uint8Array.from(atob(base64Wav), (c) => c.charCodeAt(0));
+    const blob = new Blob([byteArray], { type: "audio/wav" });
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+
+    audio.onended = () => {
+      URL.revokeObjectURL(url);
+      isPlayingRef.current = false;
+      if (audioQueueRef.current.length > 0) {
+        const next = audioQueueRef.current.shift();
+        playAudioSentence(next);
+      }
+    };
+
+    if (isPlayingRef.current) {
+      audioQueueRef.current.push(base64Wav);
+    } else {
+      isPlayingRef.current = true;
+      audio.play();
+    }
+  }, []);
+  // Diagnostic PCM decoder
+  const base64ToFloat32Array = useCallback((base64Data) => {
+    try {
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      const dv = new DataView(bytes.buffer);
+
+      const interpretations = [];
+
+      // Helper to analyze an array
+      const analyze = (arr, label) => {
+        let min = Infinity,
+          max = -Infinity,
+          sum = 0;
+        for (let v of arr) {
+          min = Math.min(min, v);
+          max = Math.max(max, v);
+          sum += v;
+        }
+        const mean = sum / arr.length;
+        const rms = Math.sqrt(arr.reduce((s, v) => s + v * v, 0) / arr.length);
+        interpretations.push({ label, min, max, mean, rms });
+      };
+
+      // 16-bit little endian
+      const int16LE = new Float32Array(bytes.length / 2);
+      for (let i = 0; i < int16LE.length; i++) {
+        int16LE[i] = dv.getInt16(i * 2, true) / 32768;
+      }
+      analyze(int16LE, "int16 LE");
+
+      for (let i = 0; i < int16LE.length; i++) {
+        if (int16LE[i] > 0.95) int16LE[i] = 0.95;
+        if (int16LE[i] < -0.95) int16LE[i] = -0.95;
+      }
+
+      const targetRms = 0.1; // ~ -20dBFS target loudness
+      let sumSq = 0;
+      for (let v of int16LE) sumSq += v * v;
+      const rms = Math.sqrt(sumSq / int16LE.length);
+      if (rms > 0.0001) {
+        const gain = targetRms / rms;
+        for (let i = 0; i < int16LE.length; i++) {
+          int16LE[i] *= gain;
+        }
+      }
+
+      // 16-bit big endian
+      const int16BE = new Float32Array(bytes.length / 2);
+      for (let i = 0; i < int16BE.length; i++) {
+        int16BE[i] = dv.getInt16(i * 2, false) / 32768;
+      }
+      analyze(int16BE, "int16 BE");
+
+      // 32-bit float little endian
+      if (bytes.length % 4 === 0) {
+        const float32LE = new Float32Array(bytes.length / 4);
+        for (let i = 0; i < float32LE.length; i++) {
+          float32LE[i] = dv.getFloat32(i * 4, true);
+        }
+        analyze(float32LE, "float32 LE");
+      }
+
+      // 32-bit float big endian
+      if (bytes.length % 4 === 0) {
+        const float32BE = new Float32Array(bytes.length / 4);
+        for (let i = 0; i < float32BE.length; i++) {
+          float32BE[i] = dv.getFloat32(i * 4, false);
+        }
+        analyze(float32BE, "float32 BE");
+      }
+
+      console.table(interpretations);
+
+      // For now, keep using int16LE as default
+      return int16LE;
+    } catch (err) {
+      console.error("❌ PCM decode error:", err);
+      return null;
+    }
+  }, []);
+
+  // Create and schedule audio buffer for playback
+  const scheduleAudioBuffer = useCallback((samples, startTime) => {
+    try {
+      if (!streamingAudioContextRef.current || samples.length === 0) return;
+
+      const currentTime = streamingAudioContextRef.current.currentTime;
+      const actualDelay = startTime - currentTime;
+
+      console.log("⏰ Scheduling audio buffer:", {
+        sampleCount: samples.length,
+        durationMs: ((samples.length / PCM_SAMPLE_RATE) * 1000).toFixed(1),
+        currentTime: currentTime.toFixed(3),
+        startTime: startTime.toFixed(3),
+        delayMs: (actualDelay * 1000).toFixed(1),
+        contextState: streamingAudioContextRef.current.state,
+      });
+
+      // Create audio buffer
+      const audioBuffer = streamingAudioContextRef.current.createBuffer(
+        PCM_CHANNELS,
+        samples.length,
+        PCM_SAMPLE_RATE
+      );
+
+      audioBuffer.getChannelData(0).set(samples);
+
+      const source = streamingAudioContextRef.current.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(streamingGainNodeRef.current);
+
+      activeAudioSourcesRef.current.add(source);
+
+      source.onended = () => {
+        console.log("🔚 Audio buffer finished playing");
+        activeAudioSourcesRef.current.delete(source);
+      };
+
+      source.start(startTime);
+
+      return audioBuffer.duration;
+    } catch (error) {
+      console.error("❌ Error scheduling audio buffer:", error);
+      return 0;
+    }
+  }, []);
+  // Process buffered PCM chunks
+  const processAudioBuffer = useCallback(() => {
+    if (!currentSessionRef.current || pcmBufferRef.current.length === 0) return;
+
+    const schedule = playbackScheduleRef.current;
+    const currentTime = streamingAudioContextRef.current.currentTime;
+
+    // Collect everything in buffer for smoother scheduling
+    const chunksToProcess = [];
+    let totalSamples = 0;
+    while (pcmBufferRef.current.length > 0) {
+      const chunk = pcmBufferRef.current.shift();
+      chunksToProcess.push(chunk);
+      totalSamples += chunk.length;
+      bufferSizeRef.current -= chunk.length;
+    }
+
+    if (chunksToProcess.length === 0) return;
+
+    // Merge into single buffer
+    const mergedSamples = new Float32Array(totalSamples);
+    let offset = 0;
+    for (const chunk of chunksToProcess) {
+      mergedSamples.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    // Decide start time
+    let startTime;
+    if (!schedule.isPlaying) {
+      // First start → give jitter buffer room
+      startTime = currentTime + 0.5; // 500ms warmup
+      schedule.isPlaying = true;
+    } else {
+      // Chain strictly after last scheduled buffer
+      startTime = schedule.nextStartTime;
+      if (startTime < currentTime + 0.05) {
+        // Catch up if drifted
+        startTime = currentTime + 0.05;
+      }
+    }
+
+    // Schedule the audio buffer
+    const duration = scheduleAudioBuffer(mergedSamples, startTime);
+    if (duration > 0) {
+      schedule.nextStartTime = startTime + duration;
+    }
+
+    // Keep processing as long as there’s data
+    if (pcmBufferRef.current.length > 0) {
+      setTimeout(processAudioBuffer, 50);
+    }
+  }, [scheduleAudioBuffer]);
+
+  // Start recording (unchanged)
   const startRecording = useCallback(async () => {
-    console.log("🎤 START RECORDING: Beginning startRecording function");
+    console.log("🎤 START RECORDING");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -72,30 +281,27 @@ const useAudio = () => {
           channelCount: 1,
         },
       });
-      console.log("✅ START RECORDING: Stream initialized successfully");
 
       streamRef.current = stream;
 
-      // Set up audio visualization
       audioContextRef.current = new window.AudioContext();
       const source = audioContextRef.current.createMediaStreamSource(stream);
-
       analyserRef.current = audioContextRef.current.createAnalyser();
       source.connect(analyserRef.current);
-
       analyserRef.current.fftSize = 256;
+
       const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-      // console.log("🔊 START RECORDING: Audio analysis setup complete");
 
       const updateAudioLevel = () => {
         if (
           !analyserRef.current ||
           !mediaRecorderRef.current ||
-          mediaRecorderRef.current.state !== "recording"
+          !mediaRecorderRef.current.state
         ) {
-          // console.log(
-          //   "🔄 Audio level update stopped - no analyser or not recording"
-          // );
+          console.log("Not updating audio level", {
+            analyserReff: analyserRef.current,
+            mediaRecorderd: mediaRecorderRef.current,
+          });
           return;
         }
 
@@ -103,8 +309,8 @@ const useAudio = () => {
         const average =
           dataArray.reduce((sum, value) => sum + value, 0) / dataArray.length;
         setAudioLevel((average / 255) * 100);
+        console.log("Updating it", audioLevel);
 
-        // Use the ref to check if we should continue
         if (
           mediaRecorderRef.current &&
           mediaRecorderRef.current.state === "recording"
@@ -113,7 +319,6 @@ const useAudio = () => {
         }
       };
 
-      // Set up MediaRecorder with optimized settings
       const mediaRecorder = new MediaRecorder(stream, {
         mimeType: "audio/webm;codecs=opus",
         audioBitsPerSecond: 128000,
@@ -121,219 +326,110 @@ const useAudio = () => {
 
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
-      console.log("📱 START RECORDING: MediaRecorder created");
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
-          // console.log("📊 Data chunk available, size:", event.data.size);
           audioChunksRef.current.push(event.data);
         }
       };
 
       mediaRecorder.onstart = () => {
-        console.log("🔴 MediaRecorder.onstart: Recording has started!");
+        console.log("🔴 Recording started");
         setIsRecording(true);
         setError(null);
       };
 
       mediaRecorder.onstop = () => {
-        console.log("⏹️ MediaRecorder.onstop: Recording has stopped!");
+        console.log("⏹️ Recording stopped");
         setIsRecording(false);
         setAudioLevel(0);
       };
 
       mediaRecorder.onerror = (event) => {
-        console.error("💥 MediaRecorder.onerror:", event.error);
+        console.error("💥 Recording error:", event.error);
         setError("Recording error occurred");
         setIsRecording(false);
       };
 
-      console.log("▶️ START RECORDING: About to call mediaRecorder.start()");
       mediaRecorder.start(100);
-      console.log(
-        "✅ START RECORDING: mediaRecorder.start() called successfully"
-      );
-
       updateAudioLevel();
     } catch (err) {
       console.error("💥 START RECORDING ERROR:", err);
       setError("Could not access microphone");
       setIsRecording(false);
     }
-  }, []);
+  }, [isRecording]);
 
-  // Stop recording and return audio data
-  // Add this debug version of stopRecording to your useAudio.js
-  // Replace the existing stopRecording function with this one
-
+  // Stop recording (unchanged)
   const stopRecording = useCallback(() => {
-    console.log("🛑 stopRecording CALLED:", Date.now());
-    console.log("🛑 Current isRecording:", isRecording);
-    console.log("🛑 MediaRecorder exists:", !!mediaRecorderRef.current);
-    console.log("🛑 MediaRecorder state:", mediaRecorderRef.current?.state);
+    console.log("🛑 stopRecording CALLED");
 
     return new Promise((resolve) => {
-      console.log("🛑 STOP RECORDING: Inside Promise");
-      console.log(
-        "🛑 STOP RECORDING: mediaRecorderRef.current:",
-        mediaRecorderRef.current
-      );
-      console.log(
-        "🛑 STOP RECORDING: mediaRecorder state:",
-        mediaRecorderRef.current?.state
-      );
-
-      // Check if mediaRecorder exists and is in recording state
       if (
         mediaRecorderRef.current &&
         mediaRecorderRef.current.state === "recording"
       ) {
-        console.log(
-          "✅ STOP RECORDING: MediaRecorder found and is recording, proceeding to stop"
-        );
-
-        // Set up the stop handler BEFORE calling stop
         mediaRecorderRef.current.onstop = async () => {
-          console.log(
-            "🎯 STOP RECORDING: MediaRecorder onstop event triggered"
-          );
-
           try {
-            console.log(
-              "📦 STOP RECORDING: Creating audio blob from",
-              audioChunksRef.current.length,
-              "chunks"
-            );
             const audioBlob = new Blob(audioChunksRef.current, {
               type: "audio/webm",
             });
-            console.log(
-              "📦 STOP RECORDING: Audio blob created, size:",
-              audioBlob.size
-            );
 
-            // Convert to base64
             const reader = new FileReader();
             reader.onloadend = () => {
               const base64Audio = reader.result.split(",")[1];
-              console.log(
-                "📤 STOP RECORDING: Audio converted to base64, length:",
-                base64Audio?.length || 0
-              );
               resolve(base64Audio);
             };
-            reader.onerror = (error) => {
-              console.error("💥 STOP RECORDING: FileReader error:", error);
-              resolve(null);
-            };
-            console.log("🔄 STOP RECORDING: Starting FileReader conversion");
+            reader.onerror = () => resolve(null);
             reader.readAsDataURL(audioBlob);
           } catch (error) {
-            console.error(
-              "💥 STOP RECORDING: Error processing audio blob:",
-              error
-            );
+            console.error("Error processing audio:", error);
             resolve(null);
           }
 
           // Cleanup
-          console.log("🧹 STOP RECORDING: Starting cleanup");
-          try {
-            if (streamRef.current) {
-              streamRef.current.getTracks().forEach((track, index) => {
-                track.stop();
-                console.log(`🎵 STOP RECORDING: Track ${index} stopped`);
-              });
-              streamRef.current = null;
-            }
-            if (
-              audioContextRef.current &&
-              audioContextRef.current.state !== "closed"
-            ) {
-              audioContextRef.current.close();
-              audioContextRef.current = null;
-              console.log("🔊 STOP RECORDING: Audio context closed");
-            }
-            if (animationFrameRef.current) {
-              cancelAnimationFrame(animationFrameRef.current);
-              animationFrameRef.current = null;
-              console.log("🎞️ STOP RECORDING: Animation frame cancelled");
-            }
-
-            // Reset refs
-            mediaRecorderRef.current = null;
-            analyserRef.current = null;
-            audioChunksRef.current = [];
-
-            console.log("✅ STOP RECORDING: Cleanup completed successfully");
-          } catch (cleanupError) {
-            console.error(
-              "💥 STOP RECORDING: Error during cleanup:",
-              cleanupError
-            );
+          if (streamRef.current) {
+            streamRef.current.getTracks().forEach((track) => track.stop());
+            streamRef.current = null;
           }
+          if (
+            audioContextRef.current &&
+            audioContextRef.current.state !== "closed"
+          ) {
+            audioContextRef.current.close();
+            audioContextRef.current = null;
+          }
+          if (animationFrameRef.current) {
+            cancelAnimationFrame(animationFrameRef.current);
+            animationFrameRef.current = null;
+          }
+
+          mediaRecorderRef.current = null;
+          analyserRef.current = null;
+          audioChunksRef.current = [];
+          setIsRecording(false);
         };
 
-        // Actually stop the recording
-        try {
-          console.log("⏹️ STOP RECORDING: About to call mediaRecorder.stop()");
-          mediaRecorderRef.current.stop();
-          console.log(
-            "✅ STOP RECORDING: mediaRecorder.stop() called successfully"
-          );
-        } catch (stopError) {
-          console.error(
-            "💥 STOP RECORDING: Error calling mediaRecorder.stop():",
-            stopError
-          );
-          setIsRecording(false);
-          resolve(null);
-        }
+        mediaRecorderRef.current.stop();
       } else {
-        console.log(
-          "❌ STOP RECORDING: No active recording found or mediaRecorder not in recording state"
-        );
-        console.log(
-          "❌ STOP RECORDING: MediaRecorder:",
-          mediaRecorderRef.current
-        );
-        console.log(
-          "❌ STOP RECORDING: MediaRecorder state:",
-          mediaRecorderRef.current?.state
-        );
-
-        // NEW DEBUG: Check what's actually happening with state
-        console.log("🔍 STOP RECORDING: Detailed state analysis:");
-        console.log(
-          "  - mediaRecorderRef.current exists:",
-          !!mediaRecorderRef.current
-        );
-        console.log(
-          "  - mediaRecorderRef.current.state:",
-          mediaRecorderRef.current?.state
-        );
-        console.log("  - Expected state: 'recording'");
-        console.log(
-          "  - State match:",
-          mediaRecorderRef.current?.state === "recording"
-        );
-        console.log("  - isRecording state variable:", isRecording);
-
         setIsRecording(false);
         resolve(null);
       }
     });
-  }, [isRecording]); // Make sure isRecording is in the dependency array
-  // Enhanced stop all audio function
+  }, []);
+
+  // Stop all audio
   const stopAllAudio = useCallback(() => {
-    console.log("🔇 Stopping all audio playback");
+    console.log("🔇 Stopping all audio");
 
-    // Stop streaming audio
-    isPlayingStreamRef.current = false;
     currentSessionRef.current = null;
-    audioBufferQueueRef.current = [];
 
-    // Stop all active Web Audio API sources
+    // Clear PCM buffer
+    pcmBufferRef.current = [];
+    bufferSizeRef.current = 0;
+    playbackScheduleRef.current = { nextStartTime: 0, isPlaying: false };
+
+    // Stop all active sources
     activeAudioSourcesRef.current.forEach((source) => {
       try {
         if (source && typeof source.stop === "function") {
@@ -345,17 +441,7 @@ const useAudio = () => {
     });
     activeAudioSourcesRef.current.clear();
 
-    // Stop streaming source if exists
-    if (streamingSourceRef.current) {
-      try {
-        streamingSourceRef.current.stop();
-      } catch (err) {
-        console.warn("Error stopping streaming source:", err);
-      }
-      streamingSourceRef.current = null;
-    }
-
-    // Stop HTML Audio element if exists
+    // Stop HTML Audio
     if (activeHTMLAudioRef.current) {
       try {
         activeHTMLAudioRef.current.pause();
@@ -369,223 +455,174 @@ const useAudio = () => {
       activeHTMLAudioRef.current = null;
     }
 
-    // Reset all audio-related state
     setIsStreamingAudio(false);
     setIsPlaying(false);
     setError(null);
-
-    console.log("✅ All audio stopped successfully");
   }, []);
 
   // Start streaming audio session
   const startStreamingAudio = useCallback(
     (sessionId) => {
       try {
-        console.log("Starting streaming audio session:", sessionId);
+        console.log("🎵 Starting PCM streaming audio session:", {
+          sessionId: sessionId.substring(0, 10),
+          audioContextState: streamingAudioContextRef.current?.state,
+          currentTime: streamingAudioContextRef.current?.currentTime,
+        });
 
-        // Stop any existing audio first
         stopAllAudio();
 
-        currentSessionRef.current = sessionId;
-        audioBufferQueueRef.current = [];
-        isPlayingStreamRef.current = true;
-        setIsStreamingAudio(true);
-        setIsPlaying(true);
-
-        // Resume audio context if suspended
+        // Check audio context state
         if (streamingAudioContextRef.current?.state === "suspended") {
+          console.log("⏯️ Resuming suspended audio context");
           streamingAudioContextRef.current.resume();
         }
+
+        currentSessionRef.current = sessionId;
+        pcmBufferRef.current = [];
+        bufferSizeRef.current = 0;
+        playbackScheduleRef.current = { nextStartTime: 0, isPlaying: false };
+
+        setIsStreamingAudio(true);
+        setIsPlaying(true);
       } catch (err) {
-        console.error("Error starting streaming audio:", err);
+        console.error("❌ Error starting streaming audio:", err);
         setError("Error starting audio playback");
       }
     },
     [stopAllAudio]
   );
 
-  // Add audio chunk to streaming queue
-  const MERGE_TARGET_DURATION = 1.5; // seconds of audio per merged chunk
-
+  // Add PCM audio chunk
   const addAudioChunk = useCallback(
-    async (base64AudioChunk, chunkIndex, sessionId, isFirstChunk = false) => {
+    (base64AudioChunk, chunkIndex, sessionId, isFirstChunk = false) => {
       try {
-        if (currentSessionRef.current !== sessionId) return;
-        if (!isPlayingStreamRef.current) return; // Check if we should still be playing
+        console.log("📥 Processing audio chunk:", {
+          chunkIndex,
+          sessionId: sessionId.substring(0, 10),
+          isFirstChunk,
+          base64Length: base64AudioChunk.length,
+          currentBufferSize: bufferSizeRef.current,
+          totalChunksInBuffer: pcmBufferRef.current.length,
+        });
 
-        const byteString = atob(base64AudioChunk);
-        const uint8Array = new Uint8Array(byteString.length);
-        for (let i = 0; i < byteString.length; i++) {
-          uint8Array[i] = byteString.charCodeAt(i);
+        if (currentSessionRef.current !== sessionId) {
+          console.log("❌ Session mismatch, ignoring chunk");
+          return;
         }
 
-        const audioBuffer =
-          await streamingAudioContextRef.current.decodeAudioData(
-            uint8Array.buffer
-          );
+        const samples = base64ToFloat32Array(base64AudioChunk);
+        if (!samples) {
+          console.warn("❌ Failed to convert audio chunk, skipping");
+          return;
+        }
 
-        // Push to buffer queue
-        audioBufferQueueRef.current.push(audioBuffer);
+        // Add to buffer
+        pcmBufferRef.current.push(samples);
+        bufferSizeRef.current += samples.length;
 
-        // If we have enough total duration, merge and play
-        let totalDuration = audioBufferQueueRef.current.reduce(
-          (sum, buf) => sum + buf.duration,
-          0
-        );
+        console.log("📊 Buffer status:", {
+          bufferSizeInSamples: bufferSizeRef.current,
+          bufferDurationMs: (
+            (bufferSizeRef.current / PCM_SAMPLE_RATE) *
+            1000
+          ).toFixed(1),
+          chunksInBuffer: pcmBufferRef.current.length,
+          minBufferNeeded: MIN_BUFFER_SIZE,
+          shouldStartPlayback: bufferSizeRef.current >= MIN_BUFFER_SIZE,
+        });
 
-        if (totalDuration >= MERGE_TARGET_DURATION) {
-          // Merge all queued buffers into one
-          const channels = Math.max(
-            ...audioBufferQueueRef.current.map((buf) => buf.numberOfChannels)
-          );
-          const sampleRate = streamingAudioContextRef.current.sampleRate;
-          const totalLength = audioBufferQueueRef.current.reduce(
-            (sum, buf) => sum + buf.length,
-            0
-          );
-
-          const mergedBuffer = streamingAudioContextRef.current.createBuffer(
-            channels,
-            totalLength,
-            sampleRate
-          );
-
-          let offset = 0;
-          for (const buf of audioBufferQueueRef.current) {
-            for (let channel = 0; channel < channels; channel++) {
-              mergedBuffer
-                .getChannelData(channel)
-                .set(buf.getChannelData(channel), offset);
-            }
-            offset += buf.length;
-          }
-
-          // Clear queue
-          audioBufferQueueRef.current = [];
-
-          // Only play if we're still supposed to be playing
-          if (
-            isPlayingStreamRef.current &&
-            currentSessionRef.current === sessionId
-          ) {
-            const source =
-              streamingAudioContextRef.current.createBufferSource();
-            source.buffer = mergedBuffer;
-            source.connect(streamingGainNodeRef.current);
-
-            // Track this source for cleanup
-            activeAudioSourcesRef.current.add(source);
-            streamingSourceRef.current = source;
-
-            source.onended = () => {
-              activeAudioSourcesRef.current.delete(source);
-              if (streamingSourceRef.current === source) {
-                streamingSourceRef.current = null;
-              }
-            };
-
-            source.start();
-          }
+        // Start processing if we have enough buffer
+        if (
+          bufferSizeRef.current >= MIN_BUFFER_SIZE ||
+          (!playbackScheduleRef.current.isPlaying &&
+            pcmBufferRef.current.length >= 2)
+        ) {
+          console.log("🎵 Starting audio processing");
+          processAudioBuffer();
         }
       } catch (err) {
-        console.error("Error processing audio chunk:", err);
+        console.error("❌ Error processing audio chunk:", err);
       }
     },
-    []
+    [base64ToFloat32Array, processAudioBuffer]
   );
 
-  // Complete streaming audio session
+  // Complete streaming audio
   const completeStreamingAudio = useCallback(
-    (sessionId, allAudioChunks = []) => {
-      console.log("Completing streaming audio session:", sessionId);
+    (sessionId) => {
+      console.log("🏁 Completing PCM streaming audio session:", sessionId);
 
-      if (currentSessionRef.current !== sessionId) {
-        return;
+      if (currentSessionRef.current !== sessionId) return;
+
+      // Process any remaining chunks
+      if (pcmBufferRef.current.length > 0) {
+        processAudioBuffer();
       }
 
-      // Mark session as complete
+      // Set timeout to clean up after audio finishes
       setTimeout(() => {
-        if (audioBufferQueueRef.current.length === 0) {
+        if (currentSessionRef.current === sessionId) {
           setIsStreamingAudio(false);
-          if (!isPlayingStreamRef.current) {
+          if (activeAudioSourcesRef.current.size === 0) {
             setIsPlaying(false);
           }
         }
-      }, 1000); // Give time for remaining chunks to play
+      }, 1000);
     },
-    []
+    [processAudioBuffer]
   );
 
-  // Play complete audio from multiple chunks (for replay functionality)
+  // Play complete audio (for replay)
   const playAudio = useCallback(
     (audioChunks) => {
       try {
-        // Stop any existing audio first
         if (isPlaying) stopAllAudio();
-        const byteArrays = audioChunks.map((base64) => {
-          const byteString = atob(base64);
-          const arrayBuffer = new Uint8Array(byteString.length);
-          for (let i = 0; i < byteString.length; i++) {
-            arrayBuffer[i] = byteString.charCodeAt(i);
+
+        // For replay, assume these are still base64 PCM chunks
+        const allSamples = [];
+
+        for (const base64Chunk of audioChunks) {
+          const samples = base64ToFloat32Array(base64Chunk);
+          if (samples) {
+            allSamples.push(...samples);
           }
-          return arrayBuffer;
-        });
+        }
 
-        // Concatenate all arrays
-        let totalLength = byteArrays.reduce((sum, arr) => sum + arr.length, 0);
-        let mergedArray = new Uint8Array(totalLength);
-        let offset = 0;
-        byteArrays.forEach((arr) => {
-          mergedArray.set(arr, offset);
-          offset += arr.length;
-        });
+        if (allSamples.length === 0) {
+          console.warn("No valid audio data to play");
+          return;
+        }
 
-        // Create and play audio
-        const audioBlob = new Blob([mergedArray], { type: "audio/wav" });
-        const audioUrl = URL.createObjectURL(audioBlob);
-        const audio = new Audio(audioUrl);
+        // Create single audio buffer and play
+        const audioBuffer = streamingAudioContextRef.current.createBuffer(
+          PCM_CHANNELS,
+          allSamples.length,
+          PCM_SAMPLE_RATE
+        );
 
-        // Track the HTML audio element
-        activeHTMLAudioRef.current = audio;
+        audioBuffer.getChannelData(0).set(allSamples);
 
-        audio.onplay = () => setIsPlaying(true);
-        audio.onended = () => {
+        const source = streamingAudioContextRef.current.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(streamingGainNodeRef.current);
+
+        activeAudioSourcesRef.current.add(source);
+
+        source.onended = () => {
+          activeAudioSourcesRef.current.delete(source);
           setIsPlaying(false);
-          URL.revokeObjectURL(audioUrl);
-          activeHTMLAudioRef.current = null;
-        };
-        audio.onpause = () => {
-          setIsPlaying(false);
-          activeHTMLAudioRef.current = null;
-        };
-        audio.onerror = (e) => {
-          setIsPlaying(false);
-          console.error("Audio playback error:", e);
-          activeHTMLAudioRef.current = null;
         };
 
-        audio.play().catch((err) => {
-          console.error("Error playing audio:", err);
-          setIsPlaying(false);
-          activeHTMLAudioRef.current = null;
-        });
+        source.start();
+        setIsPlaying(true);
       } catch (err) {
-        console.error("Error playing audio:", err);
+        console.error("Error playing complete audio:", err);
         setError("Error playing audio");
       }
     },
-    [stopAllAudio, isPlaying]
+    [stopAllAudio, base64ToFloat32Array]
   );
-
-  // Stop streaming audio (legacy method name for compatibility)
-  const stopStreamingAudio = useCallback(() => {
-    stopAllAudio();
-  }, [stopAllAudio]);
-
-  // Stop all audio (main method)
-  const stopAudio = useCallback(() => {
-    stopAllAudio();
-  }, [stopAllAudio]);
 
   return {
     isRecording,
@@ -596,11 +633,12 @@ const useAudio = () => {
     startRecording,
     stopRecording,
     playAudio,
-    stopAudio: stopAllAudio, // Use the enhanced stop function
+    stopAudio: stopAllAudio,
     startStreamingAudio,
     addAudioChunk,
     completeStreamingAudio,
-    stopStreamingAudio,
+    stopStreamingAudio: stopAllAudio,
+    playAudioSentence,
   };
 };
 
